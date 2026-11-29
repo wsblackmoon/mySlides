@@ -226,6 +226,8 @@
         <div class="field"><label for="cAmt">存款金额（纽币）</label>
           <div class="money"><span>NZ$</span><input id="cAmt" type="text" inputmode="numeric" value="1,000,000" autocomplete="off"></div></div>
         <div class="field"><label for="cTerm">存期</label><select id="cTerm"></select></div>
+        <div class="field"><label for="cWork">收入情况</label>
+          <select id="cWork"><option value="job">有工作或其他收入</option><option value="none">无工作（利息是唯一收入）</option></select></div>
         <div class="field"><label for="cTax" id="cTaxLabel">利息预扣税（RWT）税率</label>
           <select id="cTax"></select>
           <div class="hint" id="cTaxHint"></div>
@@ -312,7 +314,9 @@
         <p>银行在付息时直接代扣<b>利息预扣税（RWT）</b>，税率按你的全年应税总收入选择（2024 年 7 月 31 日起的档位）：</p>
         <table class="mini"><tr><th>全年应税总收入</th><th>RWT 税率</th></tr>
           <tr><td>$15,600 及以下</td><td>10.5%</td></tr><tr><td>$15,601 – $53,500</td><td>17.5%</td></tr><tr><td>$53,501 – $78,100</td><td>30%</td></tr><tr><td>$78,101 – $180,000</td><td>33%</td></tr><tr><td>$180,001 及以上</td><td>39%</td></tr></table>
-        <p>没有向银行提供 IRD 号时，会按 <b>45%</b> 扣。税率选低了，年底可能要补税。非新西兰税务居民适用另一套规则，请咨询银行或税务顾问。来源：<a href="https://www.ird.govt.nz/income-tax/withholding-taxes/resident-withholding-tax-rwt/using-the-right-rwt-tax-rate" target="_blank" rel="noopener">新西兰税务局（IRD）</a>。</p></div>
+        <p>没有向银行提供 IRD 号时，会按 <b>45%</b> 扣。税率选低了，年底可能要补税。</p>
+        <p>RWT 只是预扣，纳税年度结束后 IRD 会按累进税率算总账。<b>没有工作、利息是唯一收入</b>时，实际税负会低于所在档位的税率：比如全年利息 $41,500，前 $15,600 按 10.5%，其余按 17.5%，合计约 $6,171，实际约 14.9%。计算器里把「收入情况」选成「无工作」，就按这个口径算。</p>
+        <p>非新西兰税务居民适用另一套规则，请咨询银行或税务顾问。来源：<a href="https://www.ird.govt.nz/income-tax/withholding-taxes/resident-withholding-tax-rwt/using-the-right-rwt-tax-rate" target="_blank" rel="noopener">新西兰税务局（IRD）</a>。</p></div>
       <div class="panel"><h3>活期、奖励账户、通知存款有什么区别？</h3>
         <p><b>随存随取</b>的活期储蓄账户最灵活，但四大行的普通活期利率很低。<b>奖励账户</b>平时只有很低的基础利率，当月满足条件（比如有存入、没取款）才给奖励利率。</p>
         <p><b>通知存款</b>介于活期和定存之间：没有固定到期日，但取款要提前 32 天、60 天或 90 天通知，利率通常比活期高。这三类都是<b>浮动利率</b>，和定存的锁定利率不同。</p></div>
@@ -582,7 +586,6 @@
     d.terms.forEach(function(t){var o=el('option',null,termLabel(t));o.value=t;if(t===keep)o.selected=true;sel.append(o);});
     var tx=$('cTax');tx.textContent='';
     TAX[p].opts.forEach(function(x){var o=el('option',null,x[1]);o.value=x[0];if(x[0]===TAX[p].def)o.selected=true;tx.append(o);});
-    $('cTaxLabel').textContent=TAX[p].label;$('cTaxHint').textContent=TAX[p].hint;
   }
   function initCalc(){
     fillCalc();
@@ -593,7 +596,7 @@
       calc();
     });
     $('cProd').addEventListener('change',function(){fillCalc();calc();});
-    ['cTerm','cTax','cMode'].forEach(function(id){$(id).addEventListener('change',calc);});
+    ['cTerm','cTax','cMode','cWork'].forEach(function(id){$(id).addEventListener('change',calc);});
     calc();
   }
   // RWT 各档的年收入上限。利息本身也算应税收入:单这笔存款一年的利息就超过所选档位上限时提醒
@@ -610,13 +613,55 @@
     w.hidden=false;
   }
   function pct2(x){return (Math.round(x*1000)/10)+'%';}
+  // 税率下拉框下面的说明。无工作时没有下拉框,这里写清楚是怎么算的
+  function taxHint(p,pie,solo,P,t,hi){
+    var h=$('cTaxHint');
+    if(!solo){h.textContent=TAX[p].hint;return;}
+    var multi=t>12?'存期超过 1 年时，按每年收一次利息、分年计税。':'';
+    if(pie){
+      h.textContent='没有其他收入时，全年 PIE 收入不超过 $53,500 用 10.5%，不超过 $78,100 用 17.5%，否则 28%。'
+        +(P&&hi?'按 '+hi.b.name+' 算，第一年收入约 '+money(hi.year)+'，适用 '+pct2(pirFor(hi.year))+'。':'')
+        +'PIR 看最近两个纳税年度，这里假设那两年的收入情况和现在一样。'+multi;
+      return;
+    }
+    var need=RWT_CAP.filter(function(c){return !hi||hi.year<=c[1];})[0];
+    h.textContent='利息是全年唯一收入时，按个人所得税累进税率算：前 $15,600 按 10.5%，到 $53,500 的部分按 17.5%，到 $78,100 的部分按 30%，再往上 33%、39%。'
+      +(P&&hi?'按 '+hi.b.name+' 算，第一年利息约 '+money(hi.year)+'，给银行报的 RWT 税率选 '+pct2(need[0])+'；银行按这个税率整笔预扣，和实际应缴的差额由 IRD 年终结算。':'')
+      +multi;
+  }
+  // 个人所得税累进税率(2025 年 4 月 1 日起),也是 RWT 各档的收入上限
+  var BRACKETS=[[15600,0.105],[53500,0.175],[78100,0.30],[180000,0.33],[Infinity,0.39]];
+  function incomeTax(x){
+    var tax=0,lo=0;
+    BRACKETS.forEach(function(b){if(x>lo){tax+=(Math.min(x,b[0])-lo)*b[1];}lo=b[0];});
+    return tax;
+  }
+  // 没有其他收入时的 PIR:看全年 PIE 收入
+  function pirFor(x){return x<=53500?0.105:x<=78100?0.175:0.28;}
+  // 把税前利息拆到每一年(存期不足一年算一段;超过一年按整年 + 零头)
+  function yearly(P,r,t,mode){
+    if(t<=12)return [P*r*t/12];
+    var n=Math.floor(t/12),f=(t%12)/12,out=[],k;
+    if(mode==='compound'){
+      for(k=1;k<=n;k++)out.push(P*(Math.pow(1+r,k)-Math.pow(1+r,k-1)));
+      if(f)out.push(P*(Math.pow(1+r,t/12)-Math.pow(1+r,n)));
+    }else{
+      for(k=0;k<n;k++)out.push(P*r);
+      if(f)out.push(P*r*f);
+    }
+    return out;
+  }
   function calc(){
-    var P=Number($('cAmt').value.replace(/[^\d]/g,''))||0,t=Number($('cTerm').value),tax=Number($('cTax').value),mode=$('cMode').value;
+    var P=Number($('cAmt').value.replace(/[^\d]/g,''))||0,t=Number($('cTerm').value),mode=$('cMode').value;
     $('cModeField').hidden=t<=12;
-    var pie=$('cProd').value==='pie';
-    var rows=prod($('cProd').value).banks.filter(function(b){return b.rates[t]!=null;}).map(function(b){
-      var r=b.rates[t]/100,gross=(t>12&&mode==='compound')?P*(Math.pow(1+r,t/12)-1):P*r*t/12;
-      return {b:b,rate:b.rates[t],gross:gross,net:gross*(1-tax),ok:!b.min_deposit||P>=b.min_deposit};
+    var p=$('cProd').value,pie=p==='pie',solo=$('cWork').value==='none';
+    $('cTax').style.display=solo?'none':'';
+    $('cTaxLabel').textContent=solo?(pie?'PIR 税率（按 PIE 收入自动判定）':'税务计算方式'):TAX[p].label;
+    var tax=solo?1:Number($('cTax').value);  // solo 时只用来表示「要计税」
+    var rows=prod(p).banks.filter(function(b){return b.rates[t]!=null;}).map(function(b){
+      var ys=yearly(P,b.rates[t]/100,t,mode),gross=0,due=0;
+      ys.forEach(function(y){gross+=y;due+=solo?(pie?y*pirFor(y):incomeTax(y)):y*tax;});
+      return {b:b,rate:b.rates[t],gross:gross,net:gross-due,year:ys[0],ok:!b.min_deposit||P>=b.min_deposit};
     }).sort(function(x,y){return (y.ok-x.ok)||(y.rate-x.rate)||x.b.name.localeCompare(y.b.name);});
     var thead=document.querySelector('#cRes thead'),tbody=document.querySelector('#cRes tbody');
     thead.textContent='';tbody.textContent='';
@@ -629,7 +674,8 @@
       tbody.append(tr);
     });
     var ok=rows.filter(function(x){return x.ok;}),sum=$('cSummary');sum.textContent='';
-    taxWarn(pie,tax,P,t,ok);
+    taxWarn(pie,solo?0:tax,P,t,ok);
+    taxHint(p,pie,solo,P,t,ok[0]);
     if(!P){sum.textContent='请输入存款金额。';return;}
     if(!ok.length){sum.textContent='这个金额低于所有银行在 '+termLabel(t)+' 期限的最低起存额。';return;}
     var hi=ok[0],lo=ok[ok.length-1];
@@ -637,6 +683,7 @@
     sum.append(el('b',null,hi.b.name+' '+pct(hi.rate)));
     sum.append(document.createTextNode('，'+(tax?'税后':'')+'利息约 '));
     sum.append(el('b',null,money(hi.net)));
+    if(solo&&hi.gross>0)sum.append(document.createTextNode('（实际税负 '+pct2(1-hi.net/hi.gross)+'）'));
     if(ok.length>1&&hi.net-lo.net>=1)sum.append(document.createTextNode('，比可选银行里最低的一家多 '+money(hi.net-lo.net)+'。'));
     else sum.append(document.createTextNode('。'));
   }
