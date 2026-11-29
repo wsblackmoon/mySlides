@@ -147,6 +147,7 @@
   .field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--fg);font-family:inherit;outline:none}
   .field input:focus,.field select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
   .field .hint{font-size:12px;color:var(--fg-faint);margin-top:5px}
+  .field .hint.warn{color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.6}
   .money{position:relative}.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--fg-faint);font-weight:600}
   .money input{padding-left:44px}
   .summary{padding:14px 16px;border-radius:12px;background:var(--brand-soft);font-size:15px;margin-bottom:14px;line-height:1.7}
@@ -227,7 +228,8 @@
         <div class="field"><label for="cTerm">存期</label><select id="cTerm"></select></div>
         <div class="field"><label for="cTax" id="cTaxLabel">利息预扣税（RWT）税率</label>
           <select id="cTax"></select>
-          <div class="hint" id="cTaxHint"></div></div>
+          <div class="hint" id="cTaxHint"></div>
+          <div class="hint warn" id="cTaxWarn" hidden></div></div>
         <div class="field" id="cModeField"><label for="cMode">付息方式（存期超过 1 年时）</label>
           <select id="cMode"><option value="simple">到期一次付息（单利）</option><option value="compound">每年复利一次</option></select></div>
       </div>
@@ -594,6 +596,20 @@
     ['cTerm','cTax','cMode'].forEach(function(id){$(id).addEventListener('change',calc);});
     calc();
   }
+  // RWT 各档的年收入上限。利息本身也算应税收入:单这笔存款一年的利息就超过所选档位上限时提醒
+  var RWT_CAP=[[0.105,15600],[0.175,53500],[0.30,78100],[0.33,180000],[0.39,Infinity]];
+  function taxWarn(pie,tax,P,t,ok){
+    var w=$('cTaxWarn');w.hidden=true;w.textContent='';
+    if(pie||!tax||!P||!ok.length)return;
+    // 取可选银行里利率最低的一家,这样结论对任何一家都成立
+    var year=P*Math.min.apply(null,ok.map(function(x){return x.rate;}))/100*Math.min(t,12)/12;
+    var cur=RWT_CAP.filter(function(c){return c[0]===tax;})[0];
+    if(!cur||year<=cur[1])return;
+    var need=RWT_CAP.filter(function(c){return year<=c[1];})[0];
+    w.textContent='这笔存款一年的利息最少也有约 '+money(year)+'，单这一项就超过 '+pct2(tax)+' 档的收入上限 '+money(cur[1])+'。利息也算应税收入，税率至少应选 '+pct2(need[0])+'。';
+    w.hidden=false;
+  }
+  function pct2(x){return (Math.round(x*1000)/10)+'%';}
   function calc(){
     var P=Number($('cAmt').value.replace(/[^\d]/g,''))||0,t=Number($('cTerm').value),tax=Number($('cTax').value),mode=$('cMode').value;
     $('cModeField').hidden=t<=12;
@@ -613,6 +629,7 @@
       tbody.append(tr);
     });
     var ok=rows.filter(function(x){return x.ok;}),sum=$('cSummary');sum.textContent='';
+    taxWarn(pie,tax,P,t,ok);
     if(!P){sum.textContent='请输入存款金额。';return;}
     if(!ok.length){sum.textContent='这个金额低于所有银行在 '+termLabel(t)+' 期限的最低起存额。';return;}
     var hi=ok[0],lo=ok[ok.length-1];
