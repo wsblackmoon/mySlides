@@ -415,9 +415,9 @@
       var d=row[1];if(!d)return;
       var lab=el('div','qlabel',row[0]);if(row[2]){lab.append(el('small',null,row[2]));}
       var grid=el('div','quick'),cards=[];
-      // 四张卡片:6 个月、12 个月、2 年、5 年(没有 5 年时用最长的期限)
+      // 四张卡片:6 个月、12 个月、3 年、5 年(没有 5 年时用最长的期限)
       var last=d.terms.indexOf(60)>=0?60:d.terms[d.terms.length-1];
-      [6,12,24,last].forEach(function(t){if(d.terms.indexOf(t)>=0)cards.push([termLabel(t)+'最高',t,best(t,d.banks)]);});
+      [6,12,36,last].forEach(function(t){if(d.terms.indexOf(t)>=0)cards.push([termLabel(t)+'最高',t,best(t,d.banks)]);});
       cards.forEach(function(c){
         var k=el('div','q');
         k.append(el('div','k',c[0]),el('div','v',pct(c[2].rate)),c[2].banks.length===1?bankEl(c[2].banks[0].name,'b'):el('div','b',whoText(c[2].banks)),el('div','t','存期 '+termLabel(c[1])));
