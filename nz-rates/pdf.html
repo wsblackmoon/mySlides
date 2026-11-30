@@ -6,136 +6,37 @@
 <title>新西兰银行存款利率清单（PDF 版）| 吴斯 Aaron Wu</title>
 <meta name="description" content="新西兰各银行定存利率清单的 A4 版本，可一键下载成 PDF：普通定存、PIE 定存、活期储蓄利率和简要说明。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='17' font-family='Georgia,serif' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="sheet.css">
 <style>
-  /* 这一页就是 PDF 的版面:四张 A4 横向(1123×794px):普通定存、PIE 与说明、100 万举例、活期储蓄和联系方式。屏幕上按窗口宽度缩小预览,下载和打印时按原尺寸输出。 */
-  :root{--fg:#14161c;--fg-soft:#4a5060;--fg-faint:#7a8194;--line:#e3e6ee;--brand:#4f46e5;--brand-soft:#eef0ff;--good:#15895a;--good-soft:#e3f4ea;--soft:#f6f7fb}
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:#eceef4;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-  [hidden]{display:none!important}
-
-  .bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .bar .in{max-width:1163px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .bar a.back{color:var(--fg-soft);text-decoration:none;font-size:14px;font-weight:600;margin-right:auto}
-  .bar a.back:hover{color:var(--brand)}
-  .btn{border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:10px;padding:9px 16px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit}
-  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
-  .btn:disabled{opacity:.6;cursor:default}
-  .tip{max-width:1163px;margin:0 auto;padding:10px 16px 0;font-size:13px;color:var(--fg-soft);line-height:1.6}
-  .tip.warn{color:#b45309}
-
-  .stage{padding:16px 0 40px}
-  .frame{margin:0 auto 18px;overflow:hidden;box-shadow:0 2px 6px rgba(16,24,40,.08),0 12px 36px rgba(16,24,40,.10);background:#fff}
-  .sheet{width:1123px;height:794px;background:#fff;padding:30px 38px 24px;display:flex;flex-direction:column;transform-origin:0 0;overflow:hidden}
-
-  .head{display:flex;align-items:flex-end;gap:14px;padding-bottom:12px;border-bottom:2px solid var(--fg)}
-  .mark{width:36px;height:36px;border-radius:9px;background:var(--brand);color:#fff;font-family:Georgia,serif;font-size:21px;font-weight:700;text-align:center;line-height:36px;flex:none}
-  .head h1{margin:0;font-size:23px;line-height:1.2;font-weight:800}
-  .head .sub{font-size:12.5px;color:var(--fg-soft);margin-top:3px}
-  .head .right{margin-left:auto;text-align:right;font-size:12.5px;color:var(--fg-soft);line-height:1.55}
-  .head .right b{color:var(--fg);font-size:13.5px}
-
-  table.t{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}
-  table.t th{font-size:11.5px;font-weight:700;color:var(--fg-soft);background:var(--soft);padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
-  table.t th.l{text-align:left;padding-left:10px}
-  table.t td{font-size:13px;padding:0 4px;height:33px;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
-  table.t td.b{text-align:left;padding-left:10px;font-weight:700;font-size:13px}
-  table.t td.b img{width:17px;height:17px;border-radius:4px;vertical-align:-3px;margin-right:7px;object-fit:contain}
-  table.t td.b .ph{display:inline-block;width:17px;margin-right:7px}
-  table.t td.m{font-size:11.5px;color:var(--fg-soft)}
-  table.t td.top{background:var(--good-soft);color:var(--good);font-weight:800}
-  table.t td.none{color:#b9bfcc}
-  table.t col.cb{width:232px}table.t col.cr{width:52px}table.t col.cm{width:74px}
-  .tag{display:inline-block;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:1px}
-  .tag.big4{background:var(--brand-soft);color:var(--brand)}.tag.cn{background:#fdecec;color:#c8423d}
-  table.t.roomy td{height:40px}
-
-  .legend{font-size:11.5px;color:var(--fg-soft);margin-top:9px;line-height:1.6}
-  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--good-soft);border:1px solid #bfe3cf;vertical-align:-1px;margin-right:4px}
-
-  .notes{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px;margin-top:16px}
-  .note{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-  .note h3{margin:0 0 7px;font-size:14.5px}
-  .note p{margin:0 0 6px;font-size:12.8px;line-height:1.65;color:var(--fg-soft)}
-  .note p:last-child{margin-bottom:0}
-  .note b{color:var(--fg)}
-  .mini{width:100%;border-collapse:collapse;margin:4px 0 6px}
-  .mini td{font-size:12.8px;padding:4px 6px;border-bottom:1px solid var(--line);color:var(--fg-soft)}
-  .mini td:last-child{text-align:right;font-weight:700;color:var(--fg)}
-
-  .foot{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);display:flex;gap:16px;align-items:flex-end;font-size:10.8px;color:var(--fg-faint);line-height:1.55}
-  .foot .r{margin-left:auto;text-align:right;white-space:nowrap}
-  .foot .r b{color:var(--brand);font-weight:700}
-
-  /* 举例页:100 万存 1 年 */
-  table.ex{margin-top:10px}
-  table.ex th{padding:6px 6px;font-size:12px}
-  table.ex th.g{font-size:12.5px;color:var(--fg);border-left:6px solid #fff}
-  table.ex th.g.job{background:var(--brand-soft);color:var(--brand)}
-  table.ex th.g.solo{background:var(--good-soft);color:var(--good)}
-  table.ex th.gl,table.ex td.gl{border-left:6px solid #fff}
-  table.ex td{height:42px;font-size:14px}
-  table.ex td.b{font-size:14px}
-  table.ex td.b small{display:block;font-weight:500;font-size:10.5px;color:var(--fg-faint);line-height:1.25}
-  table.ex td.net{font-weight:800;font-size:15px}
-  table.ex td.m{font-size:12.5px}
-  table.ex tr.diff td{background:#fff8e6;font-weight:800;color:#8a5a00;border-bottom:2px solid #f1dfae}
-  table.ex tr.diff td.b{color:#8a5a00}
-  table.ex tr.pie td{border-top:2px solid var(--line)}
-  table.ex col.cb{width:250px}
-  .notes.ex3{grid-template-columns:1fr 1.15fr 1fr;margin-top:13px}
-  .notes.ex3 .note{padding:11px 14px}
-  .notes.ex3 .note p{font-size:12.3px;line-height:1.58}
-  .notes.ex3 .calc{white-space:pre-line;font-variant-numeric:tabular-nums;color:var(--fg);background:var(--soft);border-radius:7px;padding:7px 10px;margin:6px 0;font-size:12.4px;line-height:1.75}
-
-  /* 活期储蓄三栏 + 联系方式 */
-  .cols3{display:grid;grid-template-columns:1.35fr 1.1fr .85fr;gap:18px;margin-top:12px;flex:1;min-height:0}
-  .cols3>div{min-width:0;overflow:hidden}
-  .sec{display:flex;align-items:baseline;gap:8px;margin:0 0 5px;font-size:13.5px;font-weight:800}
-  .sec small{font-size:11px;font-weight:500;color:var(--fg-faint)}
-  .sec+table{margin-top:0}
-  table.s{width:100%;border-collapse:collapse;margin-bottom:14px}
-  table.s th{font-size:11px;font-weight:700;color:var(--fg-soft);background:var(--soft);padding:5px 6px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-  table.s th.r,table.s td.r{text-align:right}
-  table.s td{font-size:12px;padding:0 6px;height:26px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  table.s td.b{font-weight:700}
-  table.s td.b img{width:15px;height:15px;border-radius:3px;vertical-align:-3px;margin-right:6px;object-fit:contain}
-  table.s td.b .ph{display:inline-block;width:15px;margin-right:6px}
-  table.s td.p{color:var(--fg-soft)}
-  table.s td.r{font-weight:800;font-variant-numeric:tabular-nums}
-  table.s td.r small{font-weight:500;color:var(--fg-faint);font-size:10.5px;margin-right:6px}
-  table.s tr.cond td{height:auto;padding:0 6px 6px 27px;font-size:11px;color:var(--fg-faint);white-space:normal;line-height:1.45}
-  table.s tr.has-cond td{border-bottom:0;height:24px}
-  table.s tr.best td.r{color:var(--good)}
-  .promo{font-size:11.5px;line-height:1.6;color:var(--fg-soft);background:var(--brand-soft);border-radius:8px;padding:8px 10px;margin:0 0 14px}
-  .promo b{color:var(--brand)}
-  .fn{font-size:11px;color:var(--fg-faint);margin:-9px 0 12px;line-height:1.5}
-  .contact{border:1.5px solid var(--fg);border-radius:12px;padding:12px 12px 11px;text-align:center}
-  .contact h3{margin:0 0 8px;font-size:14.5px}
-  /* 二维码原图上方带头像和昵称,这里只露出二维码本身,码能放大一些 */
-  .contact .qr{width:160px;height:160px;overflow:hidden;position:relative;margin:0 auto 6px}
-  .contact .qr img{position:absolute;width:226px;max-width:none;left:-33px;top:-74px}
-  .contact p{margin:0;font-size:12px;line-height:1.7;color:var(--fg-soft)}
-  .contact p b{color:var(--fg)}
-
-  /* 离屏渲染 PDF 用的容器 */
-  #shot{position:fixed;left:-20000px;top:0;width:1123px}
-  #shot .sheet{transform:none!important}
-
-  @page{size:A4 landscape;margin:0}
-  @media print{
-    body{background:#fff}
-    .bar,.tip{display:none!important}
-    .stage{padding:0}
-    .frame{width:auto!important;height:auto!important;margin:0;box-shadow:none;overflow:visible;break-after:page;page-break-after:always}
-    .frame:last-child{break-after:auto;page-break-after:auto}
-    .sheet{transform:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  }
+  /* 版面的公共样式在 sheet.css;这里只有第 3 页(活期储蓄三栏)用到的 */
+/* 活期储蓄三栏 + 联系方式 */
+.cols3{display:grid;grid-template-columns:1.35fr 1.1fr .85fr;gap:18px;margin-top:12px;flex:1;min-height:0}
+.cols3>div{min-width:0;overflow:hidden}
+.sec{display:flex;align-items:baseline;gap:8px;margin:0 0 5px;font-size:13.5px;font-weight:800}
+.sec small{font-size:11px;font-weight:500;color:var(--fg-faint)}
+.sec+table{margin-top:0}
+table.s{width:100%;border-collapse:collapse;margin-bottom:14px}
+table.s th{font-size:11px;font-weight:700;color:var(--fg-soft);background:var(--soft);padding:5px 6px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+table.s th.r,table.s td.r{text-align:right}
+table.s td{font-size:12px;padding:0 6px;height:26px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.s td.b{font-weight:700}
+table.s td.b img{width:15px;height:15px;border-radius:3px;vertical-align:-3px;margin-right:6px;object-fit:contain}
+table.s td.b .ph{display:inline-block;width:15px;margin-right:6px}
+table.s td.p{color:var(--fg-soft)}
+table.s td.r{font-weight:800;font-variant-numeric:tabular-nums}
+table.s td.r small{font-weight:500;color:var(--fg-faint);font-size:10.5px;margin-right:6px}
+table.s tr.cond td{height:auto;padding:0 6px 6px 27px;font-size:11px;color:var(--fg-faint);white-space:normal;line-height:1.45}
+table.s tr.has-cond td{border-bottom:0;height:24px}
+table.s tr.best td.r{color:var(--good)}
+.promo{font-size:11.5px;line-height:1.6;color:var(--fg-soft);background:var(--brand-soft);border-radius:8px;padding:8px 10px;margin:0 0 14px}
+.promo b{color:var(--brand)}
+.fn{font-size:11px;color:var(--fg-faint);margin:-9px 0 12px;line-height:1.5}
 </style>
 </head>
 <body>
 <div class="bar"><div class="in">
   <a class="back" href="./">← 返回利率页</a>
+  <a class="btn" href="example.html">举例：100 万到手多少</a>
   <button class="btn" id="btnPrint" type="button">打印</button>
   <button class="btn primary" id="btnPdf" type="button" disabled>下载 PDF</button>
 </div></div>
@@ -181,27 +82,10 @@
     </div>
     <div class="foot">
       <div>税率、存款保障以新西兰税务局（IRD）和储备银行（RBNZ）的官方说明为准。本清单只列事实信息，不构成投资或理财建议，也没有考虑个人财务状况。<br>数据来源：termdepositrates.co.nz 汇总的各银行挂牌利率。</div>
-      <div class="r">在线版另有税后收益计算器：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br><span class="pn"></span></div>
+      <div class="r">另有一份举例 PDF（100 万存 1 年到手多少），在线版可下载：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br><span class="pn"></span></div>
     </div>
   </section></div>
 
-  <div class="frame" id="fEx" hidden><section class="sheet" id="pEx">
-    <div class="head">
-      <div class="mark">A</div>
-      <div><h1>举个例子：100 万纽币存 1 年，到手多少？</h1><div class="sub">普通定存 12 个月 · 按当天挂牌利率自动计算 · 有工作和没工作，扣的税不一样</div></div>
-      <div class="right"><b class="upd">正在加载…</b><br>吴斯 Aaron Wu 整理</div>
-    </div>
-    <table class="t ex" id="tEx"><colgroup></colgroup><thead></thead><tbody></tbody></table>
-    <div class="notes ex3">
-      <div class="note"><h3>有工作：年薪 10 万纽币</h3><div id="exJob"></div></div>
-      <div class="note"><h3>没工作：利息是唯一收入</h3><div id="exSolo"></div></div>
-      <div class="note"><h3>最高和最低差多少</h3><div id="exDiff"></div></div>
-    </div>
-    <div class="foot">
-      <div>示例为估算：按新西兰税务居民、2025 年 4 月 1 日起的个人所得税税率计算，没有考虑其他收入和扣除项，实际以银行代扣和 IRD 年终结算为准。<br>本清单只列事实信息，不构成投资、理财或税务建议。数据来源：termdepositrates.co.nz 汇总的各银行挂牌利率。</div>
-      <div class="r">在线计算器可以换金额、期限和税率：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br><span class="pn"></span></div>
-    </div>
-  </section></div>
 
   <div class="frame" id="f3" hidden><section class="sheet" id="p3">
     <div class="head">
@@ -240,39 +124,24 @@
   </section></div>
 </div>
 
+<script src="sheet.js"></script>
 <script>
 (function(){
-  var W=1123,H=794,$=function(id){return document.getElementById(id);};
-  var LOGO={'ANZ':'anz','ASB':'asb','BNZ':'bnz','Westpac':'westpac','Kiwibank':'kiwibank','Heartland Bank':'heartland','Co-operative Bank':'coop','SBS Bank':'sbs','TSB Bank':'tsb',
-    'Bank of China':'boc','China Construction Bank':'ccb','ICBC':'icbc','Bank of Baroda':'baroda','Bank of Baroda Freedom 60':'baroda','Rabobank':'rabobank','Revolut':'revolut'};
+  var S=Sheet,$=S.$,el=S.el,money=S.money;
   var GROUP_TAG={big4:'四大行',cn:'中资'};
-  var data=null,day='';
-  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
-  function termLabel(m){return m<24?m+' 个月':(m/12)+' 年';}
-  function money(n){return '$'+Math.round(n).toLocaleString('en-NZ');}
-
-  // 屏幕预览:按窗口宽度等比缩小
-  function fit(){
-    var s=Math.min(1,(document.documentElement.clientWidth-24)/W);
-    document.querySelectorAll('.frame').forEach(function(f){
-      f.style.width=(W*s)+'px';f.style.height=(H*s)+'px';
-      f.firstElementChild.style.transform=s<1?'scale('+s+')':'none';
-    });
-  }
-  window.addEventListener('resize',fit);fit();
+  S.init({title:'新西兰银行存款利率清单',file:'新西兰存款利率清单'});
 
   function fill(id,d){
     var t=$(id),terms=d.terms,cg=t.querySelector('colgroup'),thead=t.querySelector('thead'),tbody=t.querySelector('tbody'),notes=[];
     cg.textContent='';thead.textContent='';tbody.textContent='';
     cg.append(el('col','cb'),el('col','cr'),el('col','cm'));terms.forEach(function(){cg.append(el('col'));});
     var hr=el('tr');hr.append(el('th','l','银行'),el('th',null,'评级'),el('th',null,'起存额'));
-    terms.forEach(function(m){hr.append(el('th',null,termLabel(m)));});thead.append(hr);
+    terms.forEach(function(m){hr.append(el('th',null,S.termLabel(m)));});thead.append(hr);
     var key=terms.indexOf(12)>=0?12:terms[0],tops={};
     terms.forEach(function(m){tops[m]=Math.max.apply(null,d.banks.map(function(b){return b.rates[m]||0;}));});
     d.banks.slice().sort(function(a,b){return ((b.rates[key]||0)-(a.rates[key]||0))||a.name.localeCompare(b.name);}).forEach(function(b){
       var tr=el('tr'),td=el('td','b');
-      if(LOGO[b.name]){var im=el('img');im.src='logos/'+LOGO[b.name]+'.png';im.alt='';td.append(im);}else{td.append(el('span','ph'));}
-      td.append(document.createTextNode(b.name));
+      td.append(S.logo(b.name),document.createTextNode(b.name));
       if(b.note){if(notes.indexOf(b.note)<0)notes.push(b.note);td.append(document.createTextNode(' *'));}
       if(GROUP_TAG[b.group])td.append(el('span','tag '+b.group,GROUP_TAG[b.group]));
       tr.append(td,el('td','m',b.rating||'—'),el('td','m',b.min_deposit?money(b.min_deposit):'—'));
@@ -284,111 +153,14 @@
     });
     return notes;
   }
-
-  fetch('data/rates.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
-    data=d;
-    var u=new Date(d.updated);
-    day=u.toLocaleDateString('en-CA',{timeZone:'Pacific/Auckland'});  // YYYY-MM-DD
-    var s='数据更新于 '+u.toLocaleDateString('zh-CN',{timeZone:'Pacific/Auckland',year:'numeric',month:'long',day:'numeric'})+'（新西兰时间）';
-    document.querySelectorAll('.upd').forEach(function(e){e.textContent=s;});
+  S.loadRates(function(d){
     var notes=fill('tTd',d);
     if(notes.length)$('fnTd').textContent='　·　* '+notes.join('；');
     if(d.pie)fill('tPie',d.pie);
-    try{example(d);}catch(e){}
-    var days=Math.floor((Date.now()-u.getTime())/864e5);
-    if(days>=3){$('tip').className='tip warn';$('tip').textContent='注意：利率数据已有 '+days+' 天没有更新，可能与银行当前利率不一致。';}
-    $('btnPdf').disabled=false;
-  }).catch(function(){
-    $('tip').className='tip warn';$('tip').textContent='利率数据加载失败，请刷新页面重试。';
   });
 
-  // ---- 举例页:100 万存 12 个月,有工作(年薪 10 万)和没工作各扣多少税 ----
-  var BRACKETS=[[15600,0.105],[53500,0.175],[78100,0.30],[180000,0.33],[Infinity,0.39]];  // 2025 年 4 月 1 日起
-  function incomeTax(x){var tax=0,lo=0;BRACKETS.forEach(function(b){if(x>lo)tax+=(Math.min(x,b[0])-lo)*b[1];lo=b[0];});return tax;}
-  function pirOf(sal,inc){return sal<=15600&&sal+inc<=53500?0.105:(sal<=53500&&sal+inc<=78100?0.175:0.28);}
-  function pc(x){return (Math.round(x*1000)/10)+'%';}
-  function para(box,text,cls){var e=el(cls?'div':'p',cls||null);
-    // **粗体** 标记
-    text.split('**').forEach(function(t,i){e.append(i%2?el('b',null,t):document.createTextNode(t));});box.append(e);}
-  function example(d){
-    var P=1000000,T=12,SAL=100000;
-    if(d.terms.indexOf(T)<0)return;
-    // 举例只在读者常用的银行里比:有年龄等特殊条件的产品、印资银行(对华人读者太小众)不参与
-    var SKIP=['Bank of India','Bank of Baroda'];
-    var list=d.banks.filter(function(b){return b.rates[T]!=null&&!b.note&&SKIP.indexOf(b.name)<0&&(!b.min_deposit||P>=b.min_deposit);})
-      .sort(function(a,b){return b.rates[T]-a.rates[T]||a.name.localeCompare(b.name);});
-    if(list.length<2)return;
-    function who(b){var n=list.filter(function(x){return x.rates[T]===b.rates[T];}).length;return b.name+(n>1?' 等 '+n+' 家':'');}
-    function row(b,pie){
-      var g=P*b.rates[T]/100,r={b:b,rate:b.rates[T],gross:g};
-      r.jobTax=pie?g*pirOf(SAL,g):incomeTax(SAL+g)-incomeTax(SAL);
-      r.soloTax=pie?g*pirOf(0,g):incomeTax(g);
-      r.jobNet=g-r.jobTax;r.soloNet=g-r.soloTax;return r;
-    }
-    var hi=row(list[0]),lo=row(list[list.length-1]),pieRow=null;
-    if(d.pie&&d.pie.terms.indexOf(T)>=0){
-      var pl=d.pie.banks.filter(function(b){return b.rates[T]!=null&&(!b.min_deposit||P>=b.min_deposit);}).sort(function(a,b){return b.rates[T]-a.rates[T]||a.name.localeCompare(b.name);});
-      if(pl.length){pieRow=row(pl[0],true);pieRow.n=pl.filter(function(x){return x.rates[T]===pl[0].rates[T];}).length;}
-    }
-    var t=$('tEx'),cg=t.querySelector('colgroup'),thead=t.querySelector('thead'),tbody=t.querySelector('tbody');
-    cg.append(el('col','cb'));for(var i=0;i<8;i++)cg.append(el('col'));
-    var h1=el('tr'),h2=el('tr'),g1=el('th','g job','有工作 · 年薪 10 万纽币'),g2=el('th','g solo','没工作 · 利息是唯一收入');
-    var c0=el('th','l','100 万纽币 · 存 12 个月');c0.rowSpan=2;var c1=el('th',null,'年利率');c1.rowSpan=2;var c2=el('th',null,'税前利息');c2.rowSpan=2;
-    g1.colSpan=3;g2.colSpan=3;h1.append(c0,c1,c2,g1,g2);
-    ['扣税','到手利息','实际税负','扣税','到手利息','实际税负'].forEach(function(x,i){h2.append(el('th',i%3===0?'gl':null,x));});
-    thead.append(h1,h2);
-    function tr(label,r,name,cls){
-      var e=el('tr',cls||null),td=el('td','b');td.append(el('small',null,label));
-      if(LOGO[r.b.name]){var im=el('img');im.src='logos/'+LOGO[r.b.name]+'.png';im.alt='';td.append(im);}
-      td.append(document.createTextNode(name));
-      e.append(td,el('td',null,r.rate.toFixed(2)+'%'),el('td',null,money(r.gross)),
-        el('td','gl',money(r.jobTax)),el('td','net',money(r.jobNet)),el('td','m',pc(r.jobTax/r.gross)),
-        el('td','gl',money(r.soloTax)),el('td','net',money(r.soloNet)),el('td','m',pc(r.soloTax/r.gross)));
-      tbody.append(e);
-    }
-    tr('普通定存 · 利率最高',hi,who(hi.b));
-    // 中间放两家有代表性的:ASB 代表四大行,Kiwibank 代表本地银行(正好是最高或最低时不重复列)
-    [['ASB','四大行代表'],['Kiwibank','本地银行代表']].map(function(x){
-      var b=list.filter(function(y){return y.name===x[0];})[0];
-      return b&&b!==hi.b&&b!==lo.b?{r:row(b),label:x[1]}:null;
-    }).filter(Boolean).sort(function(a,b){return b.r.rate-a.r.rate;}).forEach(function(x){tr('普通定存 · '+x.label,x.r,x.r.b.name);});
-    tr('普通定存 · 主要银行里最低',lo,who(lo.b));
-    var df=el('tr','diff'),dl=el('td','b','最高比最低多');
-    df.append(dl,el('td',null,'+'+(hi.rate-lo.rate).toFixed(2)+'%'),el('td',null,money(hi.gross-lo.gross)),
-      el('td','gl',money(hi.jobTax-lo.jobTax)),el('td','net',money(hi.jobNet-lo.jobNet)),el('td','m','—'),
-      el('td','gl',money(hi.soloTax-lo.soloTax)),el('td','net',money(hi.soloNet-lo.soloNet)),el('td','m','—'));
-    tbody.append(df);
-    if(pieRow)tr('PIE 定存 · 利率最高（按 PIR 计税）',pieRow,pieRow.b.name+(pieRow.n>1?' 等 '+pieRow.n+' 家':''),'pie');
-
-    // 三段说明
-    var J=$('exJob'),S=$('exSolo'),D=$('exDiff'),g=hi.gross;
-    para(J,'利息加在工资上面一起算。年薪 10 万时，这笔利息全部落在 **'+pc(hi.jobTax/g)+'** 这一档，银行按你报的 RWT 税率在付息时直接代扣。');
-    para(J,hi.b.name+'：'+money(g)+' × '+pc(hi.jobTax/g)+' = 扣税 '+money(hi.jobTax)+'，到手 **'+money(hi.jobNet)+'**','calc');
-    para(J,'收入在别的档位时：30% 档到手 '+money(g*0.70)+'，39% 档到手 '+money(g*0.61)+'。'+(pieRow?'个人税率在 30% 及以上时，PIE 定存最高只按 28% 扣。':''));
-    var lines=[],lo0=0;
-    BRACKETS.forEach(function(b){if(g>lo0){var part=Math.min(g,b[0])-lo0;lines.push((lo0?'接下来的 ':'前 ')+money(part)+' × '+pc(b[1])+' = '+money(part*b[1]));}lo0=b[0];});
-    para(S,'没有其他收入时，利息按个人所得税的累进税率算，低的部分用低税率：');
-    var cb=el('div','calc');lines.forEach(function(x){cb.append(document.createTextNode(x),el('br'));});
-    cb.append(el('b',null,'合计扣税 '+money(hi.soloTax)+'，到手 '+money(hi.soloNet)));S.append(cb);
-    var rwt=BRACKETS.filter(function(b){return g<=b[0];})[0][1];
-    para(S,'实际税负约 **'+pc(hi.soloTax/g)+'**。银行那边报 '+pc(rwt)+' 档，会先整笔预扣 '+money(g*rwt)+'，和实际应缴的差额由 IRD 年终结算。');
-    para(D,'同样 100 万、同样存 1 年，'+who(hi.b)+'（'+hi.rate.toFixed(2)+'%）比 '+who(lo.b)+'（'+lo.rate.toFixed(2)+'%）税前多 **'+money(hi.gross-lo.gross)+'**。比较范围是四大行、中资银行和其他主要银行。');
-    para(D,'有工作到手多 '+money(hi.jobNet-lo.jobNet)+'\n没工作到手多 '+money(hi.soloNet-lo.soloNet),'calc');
-    para(D,'另外要留意：存款保障计划每人在每家机构最多保障 **10 万纽币**，100 万放在一家，超出的部分不在保障范围内，金额大时可以分散存放。');
-    document.querySelectorAll('#pEx .upd').forEach(function(e){e.textContent=document.querySelector('#p1 .upd').textContent;});
-    $('fEx').hidden=false;fit();paginate();
-  }
-
-  // 页码:活期那页加载成功才算进总页数
-  function pages(){return Array.prototype.filter.call(document.querySelectorAll('.frame'),function(f){return !f.hidden;}).map(function(f){return f.firstElementChild;});}
-  function paginate(){var ps=pages();ps.forEach(function(s,i){var n=s.querySelector('.pn');if(n)n.textContent='第 '+(i+1)+' 页 / 共 '+ps.length+' 页';});}
-  paginate();
-
-  function bankCell(name){
-    var td=el('td','b');
-    if(LOGO[name]){var im=el('img');im.src='logos/'+LOGO[name]+'.png';im.alt='';td.append(im);}else{td.append(el('span','ph'));}
-    td.append(document.createTextNode(name));return td;
-  }
+  // ---- 活期储蓄(人工核对的 savings.json;读不到就不出这一页) ----
+  function bankCell(name){var td=el('td','b');td.append(S.logo(name),document.createTextNode(name));return td;}
   function fillSav(id,list,extra){
     var tb=$(id).querySelector('tbody');tb.textContent='';
     list.sort(function(a,b){return b.rate-a.rate||a.bank.localeCompare(b.bank);});
@@ -420,43 +192,8 @@
     }
     var v=new Date(sv.verified+'T12:00:00+13:00');
     $('savUpd').textContent='人工核对于 '+v.toLocaleDateString('zh-CN',{timeZone:'Pacific/Auckland',year:'numeric',month:'long',day:'numeric'});
-    $('f3').hidden=false;fit();paginate();
+    $('f3').hidden=false;S.refresh();
   }).catch(function(){});
-
-  if(/MicroMessenger/i.test(navigator.userAgent))$('wx').hidden=false;
-  $('btnPrint').addEventListener('click',function(){window.print();});
-
-  // ---- 生成 PDF:把两张版面各渲染成一张图,放进 A4 横向的两页 ----
-  var LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
-  function load(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){s.remove();no(new Error('load '+src));};document.head.append(s);});}
-  var libs=null;
-  function ready(){
-    if(!libs)libs=Promise.all(LIBS.map(load)).catch(function(e){libs=null;throw e;});
-    return libs;
-  }
-  function shot(sheet){
-    // 克隆到离屏容器里按原尺寸渲染,不受预览缩放影响
-    var box=el('div');box.id='shot';box.append(sheet.cloneNode(true));document.body.append(box);
-    return window.html2canvas(box.firstElementChild,{scale:2,backgroundColor:'#ffffff',width:W,height:H,windowWidth:W+40,logging:false})
-      .then(function(c){box.remove();return c;},function(e){box.remove();throw e;});
-  }
-  $('btnPdf').addEventListener('click',function(){
-    var btn=$('btnPdf');btn.disabled=true;btn.textContent='正在生成…';
-    ready().then(function(){
-      // 一页一页渲染,避免同时开几张大画布
-      return pages().reduce(function(acc,sh){return acc.then(function(cs){return shot(sh).then(function(c){cs.push(c);return cs;});});},Promise.resolve([]));
-    }).then(function(cs){
-      var pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
-      pdf.setProperties({title:'新西兰银行存款利率清单 '+day,author:'吴斯 Aaron Wu'});
-      cs.forEach(function(c,i){if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,297,210);});
-      pdf.save('新西兰存款利率清单-'+day+'.pdf');
-      btn.disabled=false;btn.textContent='下载 PDF';
-    }).catch(function(){
-      btn.disabled=false;btn.textContent='下载 PDF';
-      $('tip').className='tip warn';
-      $('tip').textContent='PDF 组件没能加载或生成失败。可以改点「打印」，在打印窗口里把目标选成「另存为 PDF」。';
-    });
-  });
 })();
 </script>
 </body>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>举例：100 万纽币存 1 年，到手多少？（PDF 版）| 吴斯 Aaron Wu</title>
+<meta name="description" content="用 100 万纽币存 12 个月定期举例：有工作、没工作、改存 PIE 定存三种情况各扣多少税、到手多少，利率最高和最低的银行差多少。可一键下载成 PDF。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='17' font-family='Georgia,serif' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="sheet.css">
+<style>
+  /* 版面的公共样式在 sheet.css。这份 PDF 一页讲一种情况:有工作 / 没工作 / 改存 PIE / 汇总和联系方式,数字都由脚本按当天利率算出。 */
+  .case{display:inline-block;background:var(--fg);color:#fff;border-radius:6px;padding:2px 9px;font-size:12.5px;font-weight:700;margin-right:10px;vertical-align:4px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:10px 14px 11px}
+  .kpi .k{font-size:11.5px;color:var(--fg-soft);font-weight:600}
+  .kpi .v{font-size:25px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;margin-top:1px}
+  .kpi .d{font-size:11.5px;color:var(--fg-faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi.main{background:var(--good-soft);border-color:#bfe3cf}.kpi.main .v{color:var(--good)}
+  .kpi.gap{background:#fff8e6;border-color:#f1dfae}.kpi.gap .v{color:#8a5a00}
+
+  table.ex{margin-top:12px}
+  table.ex th{padding:7px 6px;font-size:12px}
+  table.ex th.g{font-size:12.5px;border-left:6px solid #fff}
+  table.ex th.g.job{background:var(--brand-soft);color:var(--brand)}
+  table.ex th.g.solo{background:var(--good-soft);color:var(--good)}
+  table.ex th.gl,table.ex td.gl{border-left:6px solid #fff}
+  table.ex td{height:38px;font-size:14px}
+  table.ex td.b{font-size:14px}
+  table.ex td.b small{display:block;font-weight:500;font-size:10.5px;color:var(--fg-faint);line-height:1.25}
+  table.ex td.net{font-weight:800;font-size:15px}
+  table.ex td.m{font-size:12.5px}
+  table.ex tr.diff td{background:#fff8e6;font-weight:800;color:#8a5a00;border-bottom:2px solid #f1dfae}
+  table.ex tr.pie td{border-top:2px solid var(--line)}
+  table.ex col.cb{width:262px}
+  #pieTbl td{height:46px}#sumTbl td{height:40px}
+
+  .two{display:grid;grid-template-columns:1.32fr 1fr;gap:14px;margin-top:12px}
+  .three{display:grid;grid-template-columns:1fr 1fr .78fr;gap:14px;margin-top:14px}
+  .note p,.note li{font-size:12.6px;line-height:1.62;color:var(--fg-soft)}
+  .two .note{padding:12px 16px}
+  .note ul{margin:0;padding-left:17px}.note li{margin-bottom:5px}.note li:last-child{margin-bottom:0}
+  .steps{margin:0;padding:0;list-style:none;counter-reset:s}
+  .steps li{counter-increment:s;position:relative;padding-left:26px;margin-bottom:5px;font-size:12.8px;line-height:1.6;color:var(--fg);font-variant-numeric:tabular-nums}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:2px;width:17px;height:17px;border-radius:50%;background:var(--fg);color:#fff;font-size:10.5px;font-weight:700;text-align:center;line-height:17px}
+  .steps li.res{font-weight:800}
+  .steps li small{color:var(--fg-faint);font-size:11.5px}
+
+  /* 税率档位条:上面一排是各档税率,下面一排标出工资和利息落在哪里 */
+  .bk{position:relative;height:24px;margin-top:10px;border-radius:5px;overflow:hidden;background:var(--soft)}
+  .bk div{position:absolute;top:0;bottom:0;font-size:11px;font-weight:700;text-align:center;line-height:24px;color:var(--fg-soft);border-right:1.5px solid #fff;white-space:nowrap;overflow:hidden}
+  .bk div.on{background:#c9cdf7;color:var(--brand)}
+  .bkt{position:relative;height:15px;font-size:10px;color:var(--fg-faint)}
+  .bkt span{position:absolute;top:1px;transform:translateX(-50%);white-space:nowrap}
+  .bkt span.first{transform:none}
+  .seg{position:relative;height:22px;margin-top:2px}
+  .seg div{position:absolute;top:0;bottom:0;border-radius:4px;font-size:11px;font-weight:700;line-height:22px;text-align:center;white-space:nowrap;overflow:hidden}
+  .seg .sal{background:#e3e6ee;color:var(--fg-soft)}
+  .seg .int{background:var(--good);color:#fff}
+  .bkn{font-size:10.5px;color:var(--fg-faint);margin-top:4px}
+
+  .rule{width:100%;border-collapse:collapse;margin:2px 0 8px}
+  .rule td{font-size:12.3px;padding:5px 6px;border-bottom:1px solid var(--line);color:var(--fg-soft);line-height:1.45}
+  .rule td:first-child{font-weight:800;color:var(--fg);width:54px;white-space:nowrap}
+  .rule tr.on td{background:var(--good-soft);color:var(--fg)}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <a class="back" href="./">← 返回利率页</a>
+  <a class="btn" href="pdf.html">利率清单 PDF</a>
+  <button class="btn" id="btnPrint" type="button">打印</button>
+  <button class="btn primary" id="btnPdf" type="button" disabled>下载 PDF</button>
+</div></div>
+<div class="tip" id="tip">下面就是 PDF 的样子（A4 横向），一页讲一种情况。数字按当天利率自动计算，下载到的是当天的版本。</div>
+<div class="tip warn" id="wx" hidden>微信里无法直接保存文件：请点右上角「…」，选「在浏览器打开」后再下载。</div>
+
+<div class="stage" id="stage">
+  <!-- 情况一:有工作 -->
+  <div class="frame" id="fJob" hidden><section class="sheet">
+    <div class="head">
+      <div class="mark">A</div>
+      <div><h1><span class="case">情况一</span>有工作：100 万纽币存 1 年，到手多少？</h1><div class="sub">年薪 10 万纽币 · 普通定存 12 个月 · 按当天挂牌利率计算</div></div>
+      <div class="right"><b class="upd">正在加载…</b><br>吴斯 Aaron Wu 整理</div>
+    </div>
+    <div class="kpis" id="jobKpi"></div>
+    <table class="t ex" id="jobTbl"><colgroup></colgroup><thead></thead><tbody></tbody></table>
+    <div class="two">
+      <div class="note"><h3>这笔税是怎么算的</h3><ol class="steps" id="jobSteps"></ol><div id="jobBar"></div></div>
+      <div class="note"><h3>要知道的几点</h3><ul id="jobPts"></ul></div>
+    </div>
+    <div class="foot">
+      <div>示例为估算：按新西兰税务居民、2025 年 4 月 1 日起的个人所得税税率计算，没有考虑其他收入和扣除项，实际以银行代扣和 IRD 年终结算为准。<br>只列事实信息，不构成投资、理财或税务建议。数据来源：termdepositrates.co.nz 汇总的各银行挂牌利率。</div>
+      <div class="r">在线计算器可以换金额、期限和税率：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br><span class="pn"></span></div>
+    </div>
+  </section></div>
+
+  <!-- 情况二:没工作 -->
+  <div class="frame" id="fSolo" hidden><section class="sheet">
+    <div class="head">
+      <div class="mark">A</div>
+      <div><h1><span class="case">情况二</span>没工作：100 万纽币存 1 年，到手多少？</h1><div class="sub">利息是全年唯一收入 · 普通定存 12 个月 · 按当天挂牌利率计算</div></div>
+      <div class="right"><b class="upd">正在加载…</b><br>吴斯 Aaron Wu 整理</div>
+    </div>
+    <div class="kpis" id="soloKpi"></div>
+    <table class="t ex" id="soloTbl"><colgroup></colgroup><thead></thead><tbody></tbody></table>
+    <div class="two">
+      <div class="note"><h3>这笔税是怎么算的</h3><ol class="steps" id="soloSteps"></ol><div id="soloBar"></div></div>
+      <div class="note"><h3>要知道的几点</h3><ul id="soloPts"></ul></div>
+    </div>
+    <div class="foot">
+      <div>示例为估算：按新西兰税务居民、2025 年 4 月 1 日起的个人所得税税率计算，假设全年没有其他应税收入，实际以银行代扣和 IRD 年终结算为准。<br>只列事实信息，不构成投资、理财或税务建议。数据来源：termdepositrates.co.nz 汇总的各银行挂牌利率。</div>
+      <div class="r">在线计算器可以换金额、期限和税率：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br><span class="pn"></span></div>
+    </div>
+  </section></div>
+
+  <!-- 情况三:改存 PIE -->
+  <div class="frame" id="fPie" hidden><section class="sheet">
+    <div class="head">
+      <div class="mark">A</div>
+      <div><h1><span class="case">情况三</span>改存 PIE 定存：同样 100 万，到手多少？</h1><div class="sub">PIE 定存 12 个月 · 不按 RWT 扣税，按 PIR 税率，最高 28% · 按当天挂牌利率计算</div></div>
+      <div class="right"><b class="upd">正在加载…</b><br>吴斯 Aaron Wu 整理</div>
+    </div>
+    <div class="kpis" id="pieKpi"></div>
+    <table class="t ex" id="pieTbl"><colgroup></colgroup><thead></thead><tbody></tbody></table>
+    <div class="two">
+      <div class="note"><h3>PIR 税率是怎么定的</h3>
+        <table class="rule" id="pieRule"></table>
+        <p id="pieWhy"></p></div>
+      <div class="note"><h3>要知道的几点</h3><ul id="piePts"></ul></div>
+    </div>
+    <div class="foot">
+      <div>示例为估算：PIR 按最近两个纳税年度的收入判定，这里假设那两年的收入情况和现在一样；PIR 以 IRD 的说明为准。<br>只列事实信息，不构成投资、理财或税务建议。数据来源：termdepositrates.co.nz 汇总的各银行挂牌利率。</div>
+      <div class="r">各银行 PIE 定存的全部期限见在线版：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br><span class="pn"></span></div>
+    </div>
+  </section></div>
+
+  <!-- 汇总 + 联系方式 -->
+  <div class="frame" id="fSum" hidden><section class="sheet">
+    <div class="head">
+      <div class="mark">A</div>
+      <div><h1>放在一起看：100 万纽币存 1 年</h1><div class="sub">有工作和没工作 · 利率最高和最低的银行 · 普通定存和 PIE 定存</div></div>
+      <div class="right"><b class="upd">正在加载…</b><br>吴斯 Aaron Wu 整理</div>
+    </div>
+    <table class="t ex" id="sumTbl"><colgroup></colgroup><thead></thead><tbody></tbody></table>
+    <div class="three">
+      <div class="note"><h3>有没有工作，到手差多少</h3><div id="sumA"></div></div>
+      <div class="note"><h3>存 100 万还要留意</h3><ul id="sumB"></ul></div>
+      <div class="contact">
+        <h3>联系我 · 吴斯 Aaron Wu</h3>
+        <div class="qr"><img src="../assets/wechat-qr.png" alt="微信二维码：吴斯 Aaron"></div>
+        <p>微信：<b>扫码加我</b>，简单说明来意即可</p>
+        <p>邮箱：<b>wsblackmoon@gmail.com</b></p>
+      </div>
+    </div>
+    <div class="foot">
+      <div>示例为估算，实际以银行代扣和 IRD 年终结算为准。只列事实信息，不构成投资、理财或税务建议，也没有考虑个人财务状况。<br>数据来源：termdepositrates.co.nz 汇总的各银行挂牌利率。</div>
+      <div class="r">每日更新的利率总表和计算器：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br><span class="pn"></span></div>
+    </div>
+  </section></div>
+</div>
+
+<script src="sheet.js"></script>
+<script>
+(function(){
+  var S=Sheet,$=S.$,el=S.el,money=S.money,pc=S.pc;
+  var P=1000000,T=12,SAL=100000;          // 本金、存期(月)、「有工作」假设的年薪
+  // 举例只在读者常用的银行里比:印资银行(对华人读者太小众)和有年龄等特殊条件的产品不参与
+  var SKIP=['Bank of India','Bank of Baroda'];
+  // 中间固定列两家有代表性的
+  var PICKS=[['ASB','四大行代表'],['Kiwibank','本地银行代表']];
+  S.init({title:'100 万纽币存定期到手多少',file:'100万纽币存定期到手多少'});
+
+  function sorted(banks){return banks.filter(function(b){return b.rates[T]!=null&&!b.note&&SKIP.indexOf(b.name)<0&&(!b.min_deposit||P>=b.min_deposit);})
+    .sort(function(a,b){return b.rates[T]-a.rates[T]||a.name.localeCompare(b.name);});}
+  function calc(b,pie){
+    var g=P*b.rates[T]/100,r={b:b,rate:b.rates[T],gross:g,pie:!!pie};
+    r.jobTax=pie?g*S.pirOf(SAL,g):S.incomeTax(SAL+g)-S.incomeTax(SAL);
+    r.soloTax=pie?g*S.pirOf(0,g):S.incomeTax(g);
+    r.jobNet=g-r.jobTax;r.soloNet=g-r.soloTax;return r;
+  }
+  function signed(n){return (n<0?'−':'+')+money(Math.abs(n));}
+  function kpis(id,items){var box=$(id);items.forEach(function(k){var e=el('div','kpi'+(k[3]?' '+k[3]:''));e.append(el('div','k',k[0]),el('div','v',k[1]),el('div','d',k[2]));box.append(e);});}
+  function bankTd(label,r,name){var td=el('td','b');td.append(el('small',null,label),S.logo(r.b.name,false),document.createTextNode(name));return td;}
+  function head(id,cols,groups){
+    var t=$(id),cg=t.querySelector('colgroup'),thead=t.querySelector('thead');
+    cg.append(el('col','cb'));
+    if(!groups){var hr=el('tr');cols.forEach(function(c,i){hr.append(el('th',i?null:'l',c));cg.append.apply(cg,i?[el('col')]:[]);});thead.append(hr);return t.querySelector('tbody');}
+    // 两层表头:前三列跨两行,后面按「有工作 / 没工作」分组
+    var h1=el('tr'),h2=el('tr');
+    cols.forEach(function(c,i){var th=el('th',i?null:'l',c);th.rowSpan=2;h1.append(th);if(i)cg.append(el('col'));});
+    groups.forEach(function(g){var th=el('th','g '+g[1],g[0]);th.colSpan=g[2].length;h1.append(th);
+      g[2].forEach(function(c,i){h2.append(el('th',i?null:'gl',c));cg.append(el('col'));});});
+    thead.append(h1,h2);return t.querySelector('tbody');
+  }
+  function li(box,text,cls){box.append(S.rich(el('li',cls||null),text));}
+
+  // 税率档位条。scale 是整条代表的收入上限;segs 是要标出的收入段 [{from,to,text,cls}]
+  function bracketBar(box,scale,segs,from,to){
+    var bk=el('div','bk'),bt=el('div','bkt'),sg=el('div','seg'),lo=0;
+    bt.append(el('span','first','$0'));
+    S.BRACKETS.forEach(function(b){
+      if(lo>=scale)return;
+      var hi=Math.min(b[0],scale),d=el('div',(to>lo&&from<hi)?'on':null,pc(b[1]));
+      d.style.left=(lo/scale*100)+'%';d.style.width=((hi-lo)/scale*100)+'%';bk.append(d);
+      if(b[0]<scale){var s=el('span',null,money(b[0]));s.style.left=(b[0]/scale*100)+'%';bt.append(s);}
+      lo=b[0];
+    });
+    segs.forEach(function(x){var d=el('div',x.cls,x.text);d.style.left=(x.from/scale*100)+'%';d.style.width=((x.to-x.from)/scale*100)+'%';sg.append(d);});
+    box.append(bk,bt,sg,el('div','bkn','上面一排是个人所得税各档税率和分界线，下面标出这笔钱落在哪几档。'));
+  }
+
+  S.loadRates(function(d){
+    if(d.terms.indexOf(T)<0)return;
+    var list=sorted(d.banks);if(list.length<2)return;
+    function who(b,l){var n=(l||list).filter(function(x){return x.rates[T]===b.rates[T];}).length;return b.name+(n>1?' 等 '+n+' 家':'');}
+    var hi=calc(list[0]),lo=calc(list[list.length-1]);
+    var rows=[{label:'利率最高',r:hi,name:who(hi.b)}];
+    PICKS.map(function(x){var b=list.filter(function(y){return y.name===x[0];})[0];return b&&b!==hi.b&&b!==lo.b?{label:x[1],r:calc(b),name:b.name}:null;})
+      .filter(Boolean).sort(function(a,b){return b.r.rate-a.r.rate;}).forEach(function(x){rows.push(x);});
+    rows.push({label:'主要银行里最低',r:lo,name:who(lo.b)});
+    var g=hi.gross,hiName=hi.b.name,loName=lo.b.name,rateTxt=hi.rate.toFixed(2)+'%';
+
+    // ---------- 情况一:有工作 ----------
+    var jp=S.parts(SAL,SAL+g),jr=hi.jobTax/g;
+    kpis('jobKpi',[
+      ['税前利息',money(g),'100 万 × '+rateTxt+'（'+hiName+'，利率最高）'],
+      ['银行代扣的税',money(hi.jobTax),jp.length===1?'整笔按 '+pc(jp[0].rate)+' 扣':'实际税负 '+pc(jr)],
+      ['到手利息',money(hi.jobNet),'到期本息 '+money(P+hi.jobNet),'main'],
+      ['最高比最低多到手',money(hi.jobNet-lo.jobNet),hiName+' 对 '+loName,'gap']]);
+    var tb=head('jobTbl',['100 万纽币 · 存 12 个月 · 年薪 10 万','年利率','税前利息','扣税','实际税负','到手利息','到期本息']);
+    rows.forEach(function(x){var r=x.r,tr=el('tr');tr.append(bankTd('普通定存 · '+x.label,r,x.name),el('td',null,r.rate.toFixed(2)+'%'),el('td',null,money(r.gross)),el('td',null,money(r.jobTax)),el('td','m',pc(r.jobTax/r.gross)),el('td','net',money(r.jobNet)),el('td',null,money(P+r.jobNet)));tb.append(tr);});
+    var df=el('tr','diff');df.append(el('td','b','最高比最低多'),el('td',null,'+'+(hi.rate-lo.rate).toFixed(2)+'%'),el('td',null,money(hi.gross-lo.gross)),el('td',null,money(hi.jobTax-lo.jobTax)),el('td','m','—'),el('td','net',money(hi.jobNet-lo.jobNet)),el('td',null,'—'));tb.append(df);
+    var js=$('jobSteps');
+    li(js,'税前利息：'+money(P)+' × '+rateTxt+' = **'+money(g)+'**');
+    li(js,'利息加在工资上面一起算：'+money(SAL)+' + '+money(g)+' = '+money(SAL+g)+(jp.length===1?'，这笔利息全部落在 **'+pc(jp[0].rate)+'** 这一档':'，跨了 '+jp.length+' 档'));
+    li(js,'扣税：'+jp.map(function(x){return money(x.amt)+' × '+pc(x.rate);}).join(' + ')+' = **'+money(hi.jobTax)+'**');
+    li(js,'到手利息：'+money(g)+' − '+money(hi.jobTax)+' = '+money(hi.jobNet),'res');
+    bracketBar($('jobBar'),200000,[{from:0,to:SAL,text:'工资 '+money(SAL),cls:'sal'},{from:SAL,to:SAL+g,text:'利息 '+money(g),cls:'int'}],SAL,SAL+g);
+    var jpt=$('jobPts');
+    li(jpt,'银行按你报给它的 **RWT 税率**，在付息时直接把税扣好，到账的就是税后利息。');
+    li(jpt,'收入在别的档位时，同样这笔利息：30% 档到手 **'+money(g*0.70)+'**，39% 档到手 **'+money(g*0.61)+'**。');
+    li(jpt,'RWT 税率报低了，年底要补税；没有给银行 IRD 号时按 45% 扣。');
+    li(jpt,'个人税率在 30% 及以上时，PIE 定存最高只按 28% 扣，见「情况三」。');
+    $('fJob').hidden=false;
+
+    // ---------- 情况二:没工作 ----------
+    var sp=S.parts(0,g),rwt=S.BRACKETS.filter(function(b){return g<=b[0];})[0],pre=g*rwt[1];
+    kpis('soloKpi',[
+      ['税前利息',money(g),'100 万 × '+rateTxt+'（'+hiName+'，利率最高）'],
+      ['实际应缴的税',money(hi.soloTax),'实际税负 '+pc(hi.soloTax/g)+'，按累进税率分段算'],
+      ['到手利息',money(hi.soloNet),'到期本息 '+money(P+hi.soloNet),'main'],
+      ['最高比最低多到手',money(hi.soloNet-lo.soloNet),hiName+' 对 '+loName,'gap']]);
+    tb=head('soloTbl',['100 万纽币 · 存 12 个月 · 没有其他收入','年利率','税前利息','应缴税','实际税负','到手利息','到期本息']);
+    rows.forEach(function(x){var r=x.r,tr=el('tr');tr.append(bankTd('普通定存 · '+x.label,r,x.name),el('td',null,r.rate.toFixed(2)+'%'),el('td',null,money(r.gross)),el('td',null,money(r.soloTax)),el('td','m',pc(r.soloTax/r.gross)),el('td','net',money(r.soloNet)),el('td',null,money(P+r.soloNet)));tb.append(tr);});
+    df=el('tr','diff');df.append(el('td','b','最高比最低多'),el('td',null,'+'+(hi.rate-lo.rate).toFixed(2)+'%'),el('td',null,money(hi.gross-lo.gross)),el('td',null,money(hi.soloTax-lo.soloTax)),el('td','m','—'),el('td','net',money(hi.soloNet-lo.soloNet)),el('td',null,'—'));tb.append(df);
+    var ss=$('soloSteps');
+    li(ss,'税前利息：'+money(P)+' × '+rateTxt+' = **'+money(g)+'**，这就是全年的总收入');
+    sp.forEach(function(x,i){li(ss,(i?'接下来的 ':'前 ')+money(x.amt)+' 按 '+pc(x.rate)+'：'+money(x.amt)+' × '+pc(x.rate)+' = '+money(x.amt*x.rate));});
+    li(ss,'合计应缴税 **'+money(hi.soloTax)+'**，相当于整笔利息的 '+pc(hi.soloTax/g));
+    li(ss,'到手利息：'+money(g)+' − '+money(hi.soloTax)+' = '+money(hi.soloNet),'res');
+    bracketBar($('soloBar'),100000,[{from:0,to:g,text:'利息 '+money(g),cls:'int'}],0,g);
+    var spt=$('soloPts');
+    li(spt,'给银行报哪一档：全年总收入 '+money(g)+' 落在 '+pc(rwt[1])+' 档，就报 **'+pc(rwt[1])+'**。'+(g>15600?'利息本身已超过 $15,600，不能报 10.5%。':''));
+    li(spt,'银行会先整笔按 '+pc(rwt[1])+' 预扣 **'+money(pre)+'**，比实际应缴的 '+money(hi.soloTax)+(pre>=hi.soloTax?' 多 ':' 少 ')+money(Math.abs(pre-hi.soloTax))+'。差额由 IRD 在纳税年度结束后结算。');
+    li(spt,'前提是全年**没有其他应税收入**。工资、租金、其他利息和分红都算收入，有的话到手会比这里少。');
+    li(spt,'和有工作（年薪 10 万）比，同一家银行到手多 **'+money(hi.soloNet-hi.jobNet)+'**。');
+    $('fSolo').hidden=false;
+
+    // ---------- 情况三:改存 PIE ----------
+    var pr=null;
+    if(d.pie&&d.pie.terms.indexOf(T)>=0){var pl=sorted(d.pie.banks);if(pl.length)pr={r:calc(pl[0],true),name:who(pl[0],pl)};}
+    if(pr){
+      var q=pr.r,jPir=S.pirOf(SAL,q.gross),sPir=S.pirOf(0,q.gross);
+      kpis('pieKpi',[
+        ['PIE 定存最高利率',q.rate.toFixed(2)+'%',pr.name+'，税前利息 '+money(q.gross)],
+        ['有工作 · 到手利息',money(q.jobNet),'PIR '+pc(jPir)+'，比普通定存最高 '+signed(q.jobNet-hi.jobNet),'main'],
+        ['没工作 · 到手利息',money(q.soloNet),'PIR '+pc(sPir)+'，比普通定存最高 '+signed(q.soloNet-hi.soloNet),'main'],
+        ['PIE 的税最高只有','28%','普通定存的 RWT 最高 39%','gap']]);
+      tb=head('pieTbl',['100 万纽币 · 存 12 个月','年利率','税前利息'],[['有工作 · 年薪 10 万纽币','job',['税率','扣税','到手利息']],['没工作 · 没有其他收入','solo',['税率','扣税','到手利息']]]);
+      [['PIE 定存 · 利率最高',q,pr.name,jPir,sPir],['普通定存 · 利率最高（对照）',hi,who(hi.b),hi.jobTax/g,hi.soloTax/g]].forEach(function(x){
+        var r=x[1],tr=el('tr');tr.append(bankTd(x[0],r,x[2]),el('td',null,r.rate.toFixed(2)+'%'),el('td',null,money(r.gross)),
+          el('td','m gl',pc(x[3])),el('td',null,money(r.jobTax)),el('td','net',money(r.jobNet)),
+          el('td','m gl',pc(x[4])),el('td',null,money(r.soloTax)),el('td','net',money(r.soloNet)));tb.append(tr);});
+      df=el('tr','diff');df.append(el('td','b','PIE 比普通定存'),el('td',null,(q.rate>=hi.rate?'+':'−')+Math.abs(q.rate-hi.rate).toFixed(2)+'%'),el('td',null,signed(q.gross-hi.gross)),
+        el('td','m gl','—'),el('td',null,signed(q.jobTax-hi.jobTax)),el('td','net',signed(q.jobNet-hi.jobNet)),
+        el('td','m gl','—'),el('td',null,signed(q.soloTax-hi.soloTax)),el('td','net',signed(q.soloNet-hi.soloNet)));tb.append(df);
+      var rule=$('pieRule');
+      [[0.105,'应税收入不超过 $15,600，并且加上 PIE 收入后不超过 $53,500'],[0.175,'应税收入不超过 $53,500，并且加上 PIE 收入后不超过 $78,100'],[0.28,'其余情况']].forEach(function(x){
+        var tr=el('tr',(x[0]===jPir||x[0]===sPir)?'on':null),who2=[];
+        if(x[0]===sPir)who2.push('没工作');if(x[0]===jPir)who2.push('有工作');
+        tr.append(el('td',null,pc(x[0])),el('td',null,x[1]+(who2.length?'　← '+who2.join('、'):'')));rule.append(tr);});
+      S.rich($('pieWhy'),'PIR 看最近两个纳税年度，有一年符合就可以用那一档。**有工作**：年薪 10 万超过 $53,500，用 '+pc(jPir)+'。**没工作**：没有应税收入，PIE 收入 '+money(q.gross)+(sPir===0.105?' 不超过 $53,500':'')+'，用 '+pc(sPir)+'。');
+      var ppt=$('piePts');
+      li(ppt,'PIR 是**整笔**按一个税率算，不分段。没工作时，全年 PIE 收入一超过 $53,500 就整笔按 17.5%：按 '+q.rate.toFixed(2)+'% 算，大约对应本金 '+Math.floor(53500/(q.rate/100)/10000)+' 万纽币。');
+      li(ppt,'PIE 的利率'+(q.rate<hi.rate?'通常比普通定存略低，这里低 '+(hi.rate-q.rate).toFixed(2)+' 个百分点':'这里不低于普通定存')+'；到手多少要把利率和税率一起看。');
+      li(ppt,'起存额通常更高，可选期限少一些。是否在存款保障范围内取决于产品结构，要向银行确认。');
+      li(ppt,'PIR 报错了，IRD 年终会按正确的税率重新结算。');
+      $('fPie').hidden=false;
+    }
+
+    // ---------- 汇总 ----------
+    tb=head('sumTbl',['100 万纽币 · 存 12 个月','年利率','税前利息'],[['有工作 · 年薪 10 万纽币','job',['扣税','到手利息','实际税负']],['没工作 · 利息是唯一收入','solo',['扣税','到手利息','实际税负']]]);
+    function sumRow(label,r,name,cls){var tr=el('tr',cls||null);tr.append(bankTd(label,r,name),el('td',null,r.rate.toFixed(2)+'%'),el('td',null,money(r.gross)),
+      el('td','gl',money(r.jobTax)),el('td','net',money(r.jobNet)),el('td','m',pc(r.jobTax/r.gross)),
+      el('td','gl',money(r.soloTax)),el('td','net',money(r.soloNet)),el('td','m',pc(r.soloTax/r.gross)));tb.append(tr);}
+    rows.forEach(function(x){sumRow('普通定存 · '+x.label,x.r,x.name);});
+    df=el('tr','diff');df.append(el('td','b','最高比最低多'),el('td',null,'+'+(hi.rate-lo.rate).toFixed(2)+'%'),el('td',null,money(hi.gross-lo.gross)),
+      el('td','gl',money(hi.jobTax-lo.jobTax)),el('td','net',money(hi.jobNet-lo.jobNet)),el('td','m','—'),
+      el('td','gl',money(hi.soloTax-lo.soloTax)),el('td','net',money(hi.soloNet-lo.soloNet)),el('td','m','—'));tb.append(df);
+    if(pr)sumRow('PIE 定存 · 利率最高（按 PIR 计税）',pr.r,pr.name,'pie');
+    var A=$('sumA');
+    A.append(S.rich(el('p'),'同一家 '+hiName+'（'+rateTxt+'）：没工作到手 **'+money(hi.soloNet)+'**，有工作到手 **'+money(hi.jobNet)+'**，相差 **'+money(hi.soloNet-hi.jobNet)+'**。'));
+    A.append(S.rich(el('p'),'利率最高和最低的银行之间：有工作相差 '+money(hi.jobNet-lo.jobNet)+'，没工作相差 '+money(hi.soloNet-lo.soloNet)+'。'));
+    if(pr)A.append(S.rich(el('p'),'改存 PIE 定存：有工作到手 '+money(pr.r.jobNet)+'，没工作到手 '+money(pr.r.soloNet)+'。'));
+    var B=$('sumB');
+    li(B,'**存款保障**：每人在每家持牌存款机构最多保障 10 万纽币。100 万放在一家，超出的部分不在保障范围内，金额大时可以分散存放。');
+    li(B,'**利率会变**：表里是当天的挂牌利率，大额或特殊渠道可能不同，存之前以银行官网或银行的报价为准。');
+    li(B,'**比较范围**：四大行、中资银行和其他主要银行的普通定存。');
+    $('fSum').hidden=false;
+  });
+})();
+</script>
+</body>
+</html>

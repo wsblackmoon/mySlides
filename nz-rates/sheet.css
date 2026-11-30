@@ -1,0 +1,84 @@
+/* PDF 版面(nz-rates/pdf.html、example.html 共用):每张 .sheet 是一页 A4 横向(1123×794px)。
+   屏幕上按窗口宽度缩小预览,下载和打印时按原尺寸输出。 */
+:root{--fg:#14161c;--fg-soft:#4a5060;--fg-faint:#7a8194;--line:#e3e6ee;--brand:#4f46e5;--brand-soft:#eef0ff;--good:#15895a;--good-soft:#e3f4ea;--soft:#f6f7fb}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#eceef4;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1163px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar a.back{color:var(--fg-soft);text-decoration:none;font-size:14px;font-weight:600;margin-right:auto}
+.bar a.back:hover{color:var(--brand)}
+.btn{border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:10px;padding:9px 16px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn:disabled{opacity:.6;cursor:default}
+.tip{max-width:1163px;margin:0 auto;padding:10px 16px 0;font-size:13px;color:var(--fg-soft);line-height:1.6}
+.tip.warn{color:#b45309}
+
+.stage{padding:16px 0 40px}
+.frame{margin:0 auto 18px;overflow:hidden;box-shadow:0 2px 6px rgba(16,24,40,.08),0 12px 36px rgba(16,24,40,.10);background:#fff}
+.sheet{width:1123px;height:794px;background:#fff;padding:30px 38px 24px;display:flex;flex-direction:column;transform-origin:0 0;overflow:hidden}
+
+.head{display:flex;align-items:flex-end;gap:14px;padding-bottom:12px;border-bottom:2px solid var(--fg)}
+.mark{width:36px;height:36px;border-radius:9px;background:var(--brand);color:#fff;font-family:Georgia,serif;font-size:21px;font-weight:700;text-align:center;line-height:36px;flex:none}
+.head h1{margin:0;font-size:23px;line-height:1.2;font-weight:800}
+.head .sub{font-size:12.5px;color:var(--fg-soft);margin-top:3px}
+.head .right{margin-left:auto;text-align:right;font-size:12.5px;color:var(--fg-soft);line-height:1.55}
+.head .right b{color:var(--fg);font-size:13.5px}
+
+table.t{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}
+table.t th{font-size:11.5px;font-weight:700;color:var(--fg-soft);background:var(--soft);padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
+table.t th.l{text-align:left;padding-left:10px}
+table.t td{font-size:13px;padding:0 4px;height:33px;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t td.b{text-align:left;padding-left:10px;font-weight:700;font-size:13px}
+table.t td.b img{width:17px;height:17px;border-radius:4px;vertical-align:-3px;margin-right:7px;object-fit:contain}
+table.t td.b .ph{display:inline-block;width:17px;margin-right:7px}
+table.t td.m{font-size:11.5px;color:var(--fg-soft)}
+table.t td.top{background:var(--good-soft);color:var(--good);font-weight:800}
+table.t td.none{color:#b9bfcc}
+table.t col.cb{width:232px}table.t col.cr{width:52px}table.t col.cm{width:74px}
+.tag{display:inline-block;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:1px}
+.tag.big4{background:var(--brand-soft);color:var(--brand)}.tag.cn{background:#fdecec;color:#c8423d}
+table.t.roomy td{height:40px}
+
+.legend{font-size:11.5px;color:var(--fg-soft);margin-top:9px;line-height:1.6}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--good-soft);border:1px solid #bfe3cf;vertical-align:-1px;margin-right:4px}
+
+.notes{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px;margin-top:16px}
+.note{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.note h3{margin:0 0 7px;font-size:14.5px}
+.note p{margin:0 0 6px;font-size:12.8px;line-height:1.65;color:var(--fg-soft)}
+.note p:last-child{margin-bottom:0}
+.note b{color:var(--fg)}
+.mini{width:100%;border-collapse:collapse;margin:4px 0 6px}
+.mini td{font-size:12.8px;padding:4px 6px;border-bottom:1px solid var(--line);color:var(--fg-soft)}
+.mini td:last-child{text-align:right;font-weight:700;color:var(--fg)}
+
+.foot{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);display:flex;gap:16px;align-items:flex-end;font-size:10.8px;color:var(--fg-faint);line-height:1.55}
+.foot .r{margin-left:auto;text-align:right;white-space:nowrap}
+.foot .r b{color:var(--brand);font-weight:700}
+
+.contact{border:1.5px solid var(--fg);border-radius:12px;padding:12px 12px 11px;text-align:center}
+.contact h3{margin:0 0 8px;font-size:14.5px}
+/* 二维码原图上方带头像和昵称,这里只露出二维码本身,码能放大一些 */
+.contact .qr{width:160px;height:160px;overflow:hidden;position:relative;margin:0 auto 6px}
+.contact .qr img{position:absolute;width:226px;max-width:none;left:-33px;top:-74px}
+.contact p{margin:0;font-size:12px;line-height:1.7;color:var(--fg-soft)}
+.contact p b{color:var(--fg)}
+
+/* 离屏渲染 PDF 用的容器 */
+#shot{position:fixed;left:-20000px;top:0;width:1123px}
+#shot .sheet{transform:none!important}
+
+@page{size:A4 landscape;margin:0}
+@media print{
+  body{background:#fff}
+  .bar,.tip{display:none!important}
+  .stage{padding:0}
+  .frame{width:auto!important;height:auto!important;margin:0;box-shadow:none;overflow:visible;break-after:page;page-break-after:always}
+  .frame:last-child{break-after:auto;page-break-after:auto}
+  .sheet{transform:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+a.btn{text-decoration:none;display:inline-block}
