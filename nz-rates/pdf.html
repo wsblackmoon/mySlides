@@ -68,23 +68,24 @@
   .foot .r b{color:var(--brand);font-weight:700}
 
   /* 举例页:100 万存 1 年 */
-  table.ex{margin-top:14px}
-  table.ex th{padding:8px 6px;font-size:12px}
+  table.ex{margin-top:10px}
+  table.ex th{padding:6px 6px;font-size:12px}
   table.ex th.g{font-size:12.5px;color:var(--fg);border-left:6px solid #fff}
   table.ex th.g.job{background:var(--brand-soft);color:var(--brand)}
   table.ex th.g.solo{background:var(--good-soft);color:var(--good)}
   table.ex th.gl,table.ex td.gl{border-left:6px solid #fff}
-  table.ex td{height:54px;font-size:14.5px}
+  table.ex td{height:42px;font-size:14px}
   table.ex td.b{font-size:14px}
-  table.ex td.b small{display:block;font-weight:500;font-size:11px;color:var(--fg-faint);margin-bottom:1px}
-  table.ex td.net{font-weight:800;font-size:15.5px}
+  table.ex td.b small{display:block;font-weight:500;font-size:10.5px;color:var(--fg-faint);line-height:1.25}
+  table.ex td.net{font-weight:800;font-size:15px}
   table.ex td.m{font-size:12.5px}
   table.ex tr.diff td{background:#fff8e6;font-weight:800;color:#8a5a00;border-bottom:2px solid #f1dfae}
   table.ex tr.diff td.b{color:#8a5a00}
   table.ex tr.pie td{border-top:2px solid var(--line)}
   table.ex col.cb{width:250px}
-  .notes.ex3{grid-template-columns:1fr 1.15fr 1fr;margin-top:18px}
-  .notes.ex3 .note p{font-size:12.6px}
+  .notes.ex3{grid-template-columns:1fr 1.15fr 1fr;margin-top:13px}
+  .notes.ex3 .note{padding:11px 14px}
+  .notes.ex3 .note p{font-size:12.3px;line-height:1.58}
   .notes.ex3 .calc{white-space:pre-line;font-variant-numeric:tabular-nums;color:var(--fg);background:var(--soft);border-radius:7px;padding:7px 10px;margin:6px 0;font-size:12.4px;line-height:1.75}
 
   /* 活期储蓄三栏 + 联系方式 */
@@ -312,8 +313,9 @@
   function example(d){
     var P=1000000,T=12,SAL=100000;
     if(d.terms.indexOf(T)<0)return;
-    // 有年龄等特殊条件的产品不参与举例
-    var list=d.banks.filter(function(b){return b.rates[T]!=null&&!b.note&&(!b.min_deposit||P>=b.min_deposit);})
+    // 举例只在读者常用的银行里比:有年龄等特殊条件的产品、印资银行(对华人读者太小众)不参与
+    var SKIP=['Bank of India','Bank of Baroda'];
+    var list=d.banks.filter(function(b){return b.rates[T]!=null&&!b.note&&SKIP.indexOf(b.name)<0&&(!b.min_deposit||P>=b.min_deposit);})
       .sort(function(a,b){return b.rates[T]-a.rates[T]||a.name.localeCompare(b.name);});
     if(list.length<2)return;
     function who(b){var n=list.filter(function(x){return x.rates[T]===b.rates[T];}).length;return b.name+(n>1?' 等 '+n+' 家':'');}
@@ -345,7 +347,12 @@
       tbody.append(e);
     }
     tr('普通定存 · 利率最高',hi,who(hi.b));
-    tr('普通定存 · 利率最低',lo,who(lo.b));
+    // 中间放两家有代表性的:ASB 代表四大行,Kiwibank 代表本地银行(正好是最高或最低时不重复列)
+    [['ASB','四大行代表'],['Kiwibank','本地银行代表']].map(function(x){
+      var b=list.filter(function(y){return y.name===x[0];})[0];
+      return b&&b!==hi.b&&b!==lo.b?{r:row(b),label:x[1]}:null;
+    }).filter(Boolean).sort(function(a,b){return b.r.rate-a.r.rate;}).forEach(function(x){tr('普通定存 · '+x.label,x.r,x.r.b.name);});
+    tr('普通定存 · 主要银行里最低',lo,who(lo.b));
     var df=el('tr','diff'),dl=el('td','b','最高比最低多');
     df.append(dl,el('td',null,'+'+(hi.rate-lo.rate).toFixed(2)+'%'),el('td',null,money(hi.gross-lo.gross)),
       el('td','gl',money(hi.jobTax-lo.jobTax)),el('td','net',money(hi.jobNet-lo.jobNet)),el('td','m','—'),
@@ -365,7 +372,7 @@
     cb.append(el('b',null,'合计扣税 '+money(hi.soloTax)+'，到手 '+money(hi.soloNet)));S.append(cb);
     var rwt=BRACKETS.filter(function(b){return g<=b[0];})[0][1];
     para(S,'实际税负约 **'+pc(hi.soloTax/g)+'**。银行那边报 '+pc(rwt)+' 档，会先整笔预扣 '+money(g*rwt)+'，和实际应缴的差额由 IRD 年终结算。');
-    para(D,'同样 100 万、同样存 1 年，'+who(hi.b)+'（'+hi.rate.toFixed(2)+'%）比 '+who(lo.b)+'（'+lo.rate.toFixed(2)+'%）税前多 **'+money(hi.gross-lo.gross)+'**。');
+    para(D,'同样 100 万、同样存 1 年，'+who(hi.b)+'（'+hi.rate.toFixed(2)+'%）比 '+who(lo.b)+'（'+lo.rate.toFixed(2)+'%）税前多 **'+money(hi.gross-lo.gross)+'**。比较范围是四大行、中资银行和其他主要银行。');
     para(D,'有工作到手多 '+money(hi.jobNet-lo.jobNet)+'\n没工作到手多 '+money(hi.soloNet-lo.soloNet),'calc');
     para(D,'另外要留意：存款保障计划每人在每家机构最多保障 **10 万纽币**，100 万放在一家，超出的部分不在保障范围内，金额大时可以分散存放。');
     document.querySelectorAll('#pEx .upd').forEach(function(e){e.textContent=document.querySelector('#p1 .upd').textContent;});
