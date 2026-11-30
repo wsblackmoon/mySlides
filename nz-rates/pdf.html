@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新西兰银行定存利率清单（PDF 版）| 吴斯 Aaron Wu</title>
+<meta name="description" content="新西兰各银行定存利率清单的 A4 版本，可一键下载成 PDF：普通定存、PIE 定存总表和简要说明。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='17' font-family='Georgia,serif' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<style>
+  /* 这一页就是 PDF 的版面:两张 A4 横向(1123×794px)。屏幕上按窗口宽度缩小预览,下载和打印时按原尺寸输出。 */
+  :root{--fg:#14161c;--fg-soft:#4a5060;--fg-faint:#7a8194;--line:#e3e6ee;--brand:#4f46e5;--brand-soft:#eef0ff;--good:#15895a;--good-soft:#e3f4ea;--soft:#f6f7fb}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:#eceef4;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  [hidden]{display:none!important}
+
+  .bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar .in{max-width:1163px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .bar a.back{color:var(--fg-soft);text-decoration:none;font-size:14px;font-weight:600;margin-right:auto}
+  .bar a.back:hover{color:var(--brand)}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:10px;padding:9px 16px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn:disabled{opacity:.6;cursor:default}
+  .tip{max-width:1163px;margin:0 auto;padding:10px 16px 0;font-size:13px;color:var(--fg-soft);line-height:1.6}
+  .tip.warn{color:#b45309}
+
+  .stage{padding:16px 0 40px}
+  .frame{margin:0 auto 18px;overflow:hidden;box-shadow:0 2px 6px rgba(16,24,40,.08),0 12px 36px rgba(16,24,40,.10);background:#fff}
+  .sheet{width:1123px;height:794px;background:#fff;padding:30px 38px 24px;display:flex;flex-direction:column;transform-origin:0 0;overflow:hidden}
+
+  .head{display:flex;align-items:flex-end;gap:14px;padding-bottom:12px;border-bottom:2px solid var(--fg)}
+  .mark{width:36px;height:36px;border-radius:9px;background:var(--brand);color:#fff;font-family:Georgia,serif;font-size:21px;font-weight:700;text-align:center;line-height:36px;flex:none}
+  .head h1{margin:0;font-size:23px;line-height:1.2;font-weight:800}
+  .head .sub{font-size:12.5px;color:var(--fg-soft);margin-top:3px}
+  .head .right{margin-left:auto;text-align:right;font-size:12.5px;color:var(--fg-soft);line-height:1.55}
+  .head .right b{color:var(--fg);font-size:13.5px}
+
+  table.t{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}
+  table.t th{font-size:11.5px;font-weight:700;color:var(--fg-soft);background:var(--soft);padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
+  table.t th.l{text-align:left;padding-left:10px}
+  table.t td{font-size:13px;padding:0 4px;height:33px;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.t td.b{text-align:left;padding-left:10px;font-weight:700;font-size:13px}
+  table.t td.b img{width:17px;height:17px;border-radius:4px;vertical-align:-3px;margin-right:7px;object-fit:contain}
+  table.t td.b .ph{display:inline-block;width:17px;margin-right:7px}
+  table.t td.m{font-size:11.5px;color:var(--fg-soft)}
+  table.t td.top{background:var(--good-soft);color:var(--good);font-weight:800}
+  table.t td.none{color:#b9bfcc}
+  table.t col.cb{width:232px}table.t col.cr{width:52px}table.t col.cm{width:74px}
+  .tag{display:inline-block;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:1px}
+  .tag.big4{background:var(--brand-soft);color:var(--brand)}.tag.cn{background:#fdecec;color:#c8423d}
+  table.t.roomy td{height:40px}
+
+  .legend{font-size:11.5px;color:var(--fg-soft);margin-top:9px;line-height:1.6}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--good-soft);border:1px solid #bfe3cf;vertical-align:-1px;margin-right:4px}
+
+  .notes{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px;margin-top:16px}
+  .note{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .note h3{margin:0 0 7px;font-size:14.5px}
+  .note p{margin:0 0 6px;font-size:12.8px;line-height:1.65;color:var(--fg-soft)}
+  .note p:last-child{margin-bottom:0}
+  .note b{color:var(--fg)}
+  .mini{width:100%;border-collapse:collapse;margin:4px 0 6px}
+  .mini td{font-size:12.8px;padding:4px 6px;border-bottom:1px solid var(--line);color:var(--fg-soft)}
+  .mini td:last-child{text-align:right;font-weight:700;color:var(--fg)}
+
+  .foot{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);display:flex;gap:16px;align-items:flex-end;font-size:10.8px;color:var(--fg-faint);line-height:1.55}
+  .foot .r{margin-left:auto;text-align:right;white-space:nowrap}
+  .foot .r b{color:var(--brand);font-weight:700}
+
+  /* 离屏渲染 PDF 用的容器 */
+  #shot{position:fixed;left:-20000px;top:0;width:1123px}
+  #shot .sheet{transform:none!important}
+
+  @page{size:A4 landscape;margin:0}
+  @media print{
+    body{background:#fff}
+    .bar,.tip{display:none!important}
+    .stage{padding:0}
+    .frame{width:auto!important;height:auto!important;margin:0;box-shadow:none;overflow:visible;break-after:page;page-break-after:always}
+    .frame:last-child{break-after:auto;page-break-after:auto}
+    .sheet{transform:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <a class="back" href="./">← 返回利率页</a>
+  <button class="btn" id="btnPrint" type="button">打印</button>
+  <button class="btn primary" id="btnPdf" type="button" disabled>下载 PDF</button>
+</div></div>
+<div class="tip" id="tip">下面就是 PDF 的样子（A4 横向，共 2 页）。数据每天自动更新，下载到的是当天的版本。</div>
+<div class="tip warn" id="wx" hidden>微信里无法直接保存文件：请点右上角「…」，选「在浏览器打开」后再下载。</div>
+
+<div class="stage" id="stage">
+  <div class="frame"><section class="sheet" id="p1">
+    <div class="head">
+      <div class="mark">A</div>
+      <div><h1>新西兰银行定存利率一览</h1><div class="sub">普通定存 · 各银行挂牌年利率（%，税前）· 按 12 个月利率从高到低排列</div></div>
+      <div class="right"><b class="upd">正在加载…</b><br>吴斯 Aaron Wu 整理</div>
+    </div>
+    <table class="t" id="tTd"><colgroup></colgroup><thead></thead><tbody></tbody></table>
+    <div class="legend"><i></i>绿色 = 该期限最高　·　— = 不提供该期限　·　评级为独立评级机构对银行的信用评级，AA 高于 A，A 高于 BBB<span id="fnTd"></span></div>
+    <div class="foot">
+      <div>利率为银行公开挂牌利率，大额或特殊渠道可能不同，存款前请以银行官网为准。本清单只列事实信息，不构成投资或理财建议。<br>数据来源：termdepositrates.co.nz 汇总的各银行挂牌利率。</div>
+      <div class="r">每日更新的在线版：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br>第 1 页 / 共 2 页</div>
+    </div>
+  </section></div>
+
+  <div class="frame"><section class="sheet" id="p2">
+    <div class="head">
+      <div class="mark">A</div>
+      <div><h1>PIE 定存利率与说明</h1><div class="sub">PIE 定存 · 各银行挂牌年利率（%，税前）· 按 PIR 计税，最高 28%</div></div>
+      <div class="right"><b class="upd">正在加载…</b><br>吴斯 Aaron Wu 整理</div>
+    </div>
+    <table class="t roomy" id="tPie"><colgroup></colgroup><thead></thead><tbody></tbody></table>
+    <div class="notes">
+      <div class="note"><h3>利息怎么扣税</h3>
+        <p>普通定存由银行在付息时代扣<b>利息预扣税（RWT）</b>，税率按全年应税总收入选：</p>
+        <table class="mini">
+          <tr><td>$15,600 及以下</td><td>10.5%</td></tr><tr><td>$15,601 – $53,500</td><td>17.5%</td></tr><tr><td>$53,501 – $78,100</td><td>30%</td></tr><tr><td>$78,101 – $180,000</td><td>33%</td></tr><tr><td>$180,001 及以上</td><td>39%</td></tr>
+        </table>
+        <p>没有向银行提供 IRD 号时按 <b>45%</b> 扣。RWT 只是预扣，纳税年度结束后由 IRD 按累进税率结算。非新西兰税务居民适用另一套规则。</p></div>
+      <div class="note"><h3>PIE 定存是什么</h3>
+        <p>部分银行提供 PIE 形式的定存，收益不按 RWT 扣税，而是按你的 <b>PIR 税率</b>：只有 10.5%、17.5%、28% 三档。</p>
+        <p>个人税率在 30% 及以上的人，同样的利率下 PIE 的税后收益更高。</p>
+        <p>PIR 按最近两个纳税年度的收入判定，可以用 IRD 官网的 PIR 工具确认。PIE 的起存额通常更高，可选期限少一些。</p></div>
+      <div class="note"><h3>存款保障与评级</h3>
+        <p>新西兰自 <b>2025 年 7 月 1 日</b>起实行存款保障计划：每位存款人在<b>每家</b>持牌存款机构最多保障 <b>10 万纽币</b>，超出部分不在保障范围内。金额较大时可以分散存放。</p>
+        <p>评级越低，银行给的利率往往越高，这是对风险的补偿。BBB− 及以上属于通常所说的「投资级」。Kiwibank 的 A1 是穆迪的写法，大致相当于标普的 A+。</p></div>
+    </div>
+    <div class="foot">
+      <div>税率、存款保障以新西兰税务局（IRD）和储备银行（RBNZ）的官方说明为准。本清单只列事实信息，不构成投资或理财建议，也没有考虑个人财务状况。<br>数据来源：termdepositrates.co.nz 汇总的各银行挂牌利率。</div>
+      <div class="r">在线版（含活期利率和计算器）：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br>第 2 页 / 共 2 页</div>
+    </div>
+  </section></div>
+</div>
+
+<script>
+(function(){
+  var W=1123,H=794,$=function(id){return document.getElementById(id);};
+  var LOGO={'ANZ':'anz','ASB':'asb','BNZ':'bnz','Westpac':'westpac','Kiwibank':'kiwibank','Heartland Bank':'heartland','Co-operative Bank':'coop','SBS Bank':'sbs','TSB Bank':'tsb',
+    'Bank of China':'boc','China Construction Bank':'ccb','ICBC':'icbc','Bank of Baroda':'baroda','Bank of Baroda Freedom 60':'baroda','Rabobank':'rabobank'};
+  var GROUP_TAG={big4:'四大行',cn:'中资'};
+  var data=null,day='';
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function termLabel(m){return m<24?m+' 个月':(m/12)+' 年';}
+  function money(n){return '$'+Math.round(n).toLocaleString('en-NZ');}
+
+  // 屏幕预览:按窗口宽度等比缩小
+  function fit(){
+    var s=Math.min(1,(document.documentElement.clientWidth-24)/W);
+    document.querySelectorAll('.frame').forEach(function(f){
+      f.style.width=(W*s)+'px';f.style.height=(H*s)+'px';
+      f.firstElementChild.style.transform=s<1?'scale('+s+')':'none';
+    });
+  }
+  window.addEventListener('resize',fit);fit();
+
+  function fill(id,d){
+    var t=$(id),terms=d.terms,cg=t.querySelector('colgroup'),thead=t.querySelector('thead'),tbody=t.querySelector('tbody'),notes=[];
+    cg.textContent='';thead.textContent='';tbody.textContent='';
+    cg.append(el('col','cb'),el('col','cr'),el('col','cm'));terms.forEach(function(){cg.append(el('col'));});
+    var hr=el('tr');hr.append(el('th','l','银行'),el('th',null,'评级'),el('th',null,'起存额'));
+    terms.forEach(function(m){hr.append(el('th',null,termLabel(m)));});thead.append(hr);
+    var key=terms.indexOf(12)>=0?12:terms[0],tops={};
+    terms.forEach(function(m){tops[m]=Math.max.apply(null,d.banks.map(function(b){return b.rates[m]||0;}));});
+    d.banks.slice().sort(function(a,b){return ((b.rates[key]||0)-(a.rates[key]||0))||a.name.localeCompare(b.name);}).forEach(function(b){
+      var tr=el('tr'),td=el('td','b');
+      if(LOGO[b.name]){var im=el('img');im.src='logos/'+LOGO[b.name]+'.png';im.alt='';td.append(im);}else{td.append(el('span','ph'));}
+      td.append(document.createTextNode(b.name));
+      if(b.note){if(notes.indexOf(b.note)<0)notes.push(b.note);td.append(document.createTextNode(' *'));}
+      if(GROUP_TAG[b.group])td.append(el('span','tag '+b.group,GROUP_TAG[b.group]));
+      tr.append(td,el('td','m',b.rating||'—'),el('td','m',b.min_deposit?money(b.min_deposit):'—'));
+      terms.forEach(function(m){
+        var r=b.rates[m];
+        tr.append(r==null?el('td','none','—'):el('td',r===tops[m]?'top':null,r.toFixed(2)));
+      });
+      tbody.append(tr);
+    });
+    return notes;
+  }
+
+  fetch('data/rates.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
+    data=d;
+    var u=new Date(d.updated);
+    day=u.toLocaleDateString('en-CA',{timeZone:'Pacific/Auckland'});  // YYYY-MM-DD
+    var s='数据更新于 '+u.toLocaleDateString('zh-CN',{timeZone:'Pacific/Auckland',year:'numeric',month:'long',day:'numeric'})+'（新西兰时间）';
+    document.querySelectorAll('.upd').forEach(function(e){e.textContent=s;});
+    var notes=fill('tTd',d);
+    if(notes.length)$('fnTd').textContent='　·　* '+notes.join('；');
+    if(d.pie)fill('tPie',d.pie);
+    var days=Math.floor((Date.now()-u.getTime())/864e5);
+    if(days>=3){$('tip').className='tip warn';$('tip').textContent='注意：利率数据已有 '+days+' 天没有更新，可能与银行当前利率不一致。';}
+    $('btnPdf').disabled=false;
+  }).catch(function(){
+    $('tip').className='tip warn';$('tip').textContent='利率数据加载失败，请刷新页面重试。';
+  });
+
+  if(/MicroMessenger/i.test(navigator.userAgent))$('wx').hidden=false;
+  $('btnPrint').addEventListener('click',function(){window.print();});
+
+  // ---- 生成 PDF:把两张版面各渲染成一张图,放进 A4 横向的两页 ----
+  var LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+  function load(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){s.remove();no(new Error('load '+src));};document.head.append(s);});}
+  var libs=null;
+  function ready(){
+    if(!libs)libs=Promise.all(LIBS.map(load)).catch(function(e){libs=null;throw e;});
+    return libs;
+  }
+  function shot(sheet){
+    // 克隆到离屏容器里按原尺寸渲染,不受预览缩放影响
+    var box=el('div');box.id='shot';box.append(sheet.cloneNode(true));document.body.append(box);
+    return window.html2canvas(box.firstElementChild,{scale:2,backgroundColor:'#ffffff',width:W,height:H,windowWidth:W+40,logging:false})
+      .then(function(c){box.remove();return c;},function(e){box.remove();throw e;});
+  }
+  $('btnPdf').addEventListener('click',function(){
+    var btn=$('btnPdf');btn.disabled=true;btn.textContent='正在生成…';
+    ready().then(function(){
+      return shot($('p1')).then(function(c1){return shot($('p2')).then(function(c2){return [c1,c2];});});
+    }).then(function(cs){
+      var pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
+      pdf.setProperties({title:'新西兰银行定存利率一览 '+day,author:'吴斯 Aaron Wu'});
+      cs.forEach(function(c,i){if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,297,210);});
+      pdf.save('新西兰定存利率-'+day+'.pdf');
+      btn.disabled=false;btn.textContent='下载 PDF';
+    }).catch(function(){
+      btn.disabled=false;btn.textContent='下载 PDF';
+      $('tip').className='tip warn';
+      $('tip').textContent='PDF 组件没能加载或生成失败。可以改点「打印」，在打印窗口里把目标选成「另存为 PDF」。';
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -66,6 +66,7 @@ assets/                 # 微信二维码等公共图
 - **活期储蓄**(利率总表里「产品」的第三个选项;随存随取 / 奖励账户 / 通知存款 / Revolut 档位):数据在 `nz-rates/data/savings.json`,**人工维护,不是每日采集**。每条利率都要在该银行**官网**核实并带上 `source` 链接;奖励账户另有一句简短条件 `cond`(显示在速览卡片上);核对一轮后把 `verified` 改成当天日期(超过 45 天页面会提示)。Revolut 的新客优惠有 `until` 日期,过期后页面自动隐藏。
   - **不要用 interest.co.nz**:它的使用条款明确禁止自动采集、系统性复制和 AI 平台采集。其他聚合站也不作为利率来源。
   - 读官网的门路:Heartland、TSB、SBS、Westpac 用 curl 就能读;Kiwibank 有公开数据接口 `rates.kiwibank.co.nz/api/v1/rates`;Co-operative Bank 读 `/api/content/content/website/rates`;ANZ、ASB、BNZ、Rabobank、Revolut 要用浏览器打开;Bank of India 官网有验证页,读不到,目前没收录。
+- **PDF 清单**(`nz-rates/pdf.html`,利率总表筛选栏里的「下载 PDF 清单」):两张 A4 横向版面(普通定存总表;PIE 定存 + 税务/保障说明),读同一份 `rates.json`,所以跟着每日数据自动更新。「下载 PDF」在浏览器里用 html2canvas + jsPDF(点击时才从 cdnjs 加载)把两张版面各渲染成一页;「打印」走浏览器打印(有 `@page` 横向样式)。版面是固定 1123×794px,加行加字后要确认没溢出;税率表、存款保障等说明和 `index.html` 里的是两份,要一起改。
 - 内容边界:**只采数字**,说明文字自己写,不搬原站文案;银行 logo 用各银行官网自己的站点图标(存在 `nz-rates/logos/`),不从聚合站拿;页脚保留数据来源链接和「不构成投资建议」声明。
 - 税率、存款保障等说明以官方为准:利息预扣税(RWT)和 PIR 看 IRD,存款保障计划看 RBNZ(`rbnz.govt.nz/dcs`);官方调整后同步改 `nz-rates/index.html` 里的说明和计算器选项。计算器的「收入情况」选「无工作」时按个人所得税累进税率分年计税(脚本里的 `BRACKETS`;PIE 则按 `pirFor` 自动判定 PIR),税率档位变了这两处和 `TAX`、`RWT_CAP` 要一起改。
 

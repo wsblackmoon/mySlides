@@ -83,6 +83,8 @@
   .filters{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 12px;align-items:center}
   .fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .flabel{font-size:12.5px;color:var(--fg-faint);font-weight:700;margin-right:2px}
+  a.pdfbtn{text-decoration:none;border-color:var(--brand);color:var(--brand);background:var(--brand-soft);align-self:center;white-space:nowrap}
+  a.pdfbtn:hover{background:var(--brand);color:#fff}
   .chipbtn{border:1px solid var(--line);background:var(--bg-card);color:var(--fg-soft);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
   .chipbtn:hover{border-color:var(--brand)}
   .chipbtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -272,6 +274,7 @@
         <button class="chipbtn" data-t="short">短期（≤12 个月）</button>
         <button class="chipbtn" data-t="long">长期（18 个月以上）</button>
       </div>
+      <a class="chipbtn pdfbtn" href="pdf.html" title="A4 版定存利率清单，可下载成 PDF 转发">下载 PDF 清单</a>
     </div>
     <div id="tdBlock">
     <div class="pienote" id="pieNote" hidden></div>
