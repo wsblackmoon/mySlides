@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>新西兰银行定存利率清单（PDF 版）| 吴斯 Aaron Wu</title>
-<meta name="description" content="新西兰各银行定存利率清单的 A4 版本，可一键下载成 PDF：普通定存、PIE 定存总表和简要说明。">
+<title>新西兰银行存款利率清单（PDF 版）| 吴斯 Aaron Wu</title>
+<meta name="description" content="新西兰各银行定存利率清单的 A4 版本，可一键下载成 PDF：普通定存、PIE 定存、活期储蓄利率和简要说明。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='17' font-family='Georgia,serif' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <style>
-  /* 这一页就是 PDF 的版面:两张 A4 横向(1123×794px)。屏幕上按窗口宽度缩小预览,下载和打印时按原尺寸输出。 */
+  /* 这一页就是 PDF 的版面:三张 A4 横向(1123×794px;第 3 页是活期储蓄和联系方式)。屏幕上按窗口宽度缩小预览,下载和打印时按原尺寸输出。 */
   :root{--fg:#14161c;--fg-soft:#4a5060;--fg-faint:#7a8194;--line:#e3e6ee;--brand:#4f46e5;--brand-soft:#eef0ff;--good:#15895a;--good-soft:#e3f4ea;--soft:#f6f7fb}
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -67,6 +67,36 @@
   .foot .r{margin-left:auto;text-align:right;white-space:nowrap}
   .foot .r b{color:var(--brand);font-weight:700}
 
+  /* 第 3 页:活期储蓄三栏 + 联系方式 */
+  .cols3{display:grid;grid-template-columns:1.35fr 1.1fr .85fr;gap:18px;margin-top:12px;flex:1;min-height:0}
+  .cols3>div{min-width:0;overflow:hidden}
+  .sec{display:flex;align-items:baseline;gap:8px;margin:0 0 5px;font-size:13.5px;font-weight:800}
+  .sec small{font-size:11px;font-weight:500;color:var(--fg-faint)}
+  .sec+table{margin-top:0}
+  table.s{width:100%;border-collapse:collapse;margin-bottom:14px}
+  table.s th{font-size:11px;font-weight:700;color:var(--fg-soft);background:var(--soft);padding:5px 6px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.s th.r,table.s td.r{text-align:right}
+  table.s td{font-size:12px;padding:0 6px;height:26px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.s td.b{font-weight:700}
+  table.s td.b img{width:15px;height:15px;border-radius:3px;vertical-align:-3px;margin-right:6px;object-fit:contain}
+  table.s td.b .ph{display:inline-block;width:15px;margin-right:6px}
+  table.s td.p{color:var(--fg-soft)}
+  table.s td.r{font-weight:800;font-variant-numeric:tabular-nums}
+  table.s td.r small{font-weight:500;color:var(--fg-faint);font-size:10.5px;margin-right:6px}
+  table.s tr.cond td{height:auto;padding:0 6px 6px 27px;font-size:11px;color:var(--fg-faint);white-space:normal;line-height:1.45}
+  table.s tr.has-cond td{border-bottom:0;height:24px}
+  table.s tr.best td.r{color:var(--good)}
+  .promo{font-size:11.5px;line-height:1.6;color:var(--fg-soft);background:var(--brand-soft);border-radius:8px;padding:8px 10px;margin:0 0 14px}
+  .promo b{color:var(--brand)}
+  .fn{font-size:11px;color:var(--fg-faint);margin:-9px 0 12px;line-height:1.5}
+  .contact{border:1.5px solid var(--fg);border-radius:12px;padding:12px 12px 11px;text-align:center}
+  .contact h3{margin:0 0 8px;font-size:14.5px}
+  /* 二维码原图上方带头像和昵称,这里只露出二维码本身,码能放大一些 */
+  .contact .qr{width:160px;height:160px;overflow:hidden;position:relative;margin:0 auto 6px}
+  .contact .qr img{position:absolute;width:226px;max-width:none;left:-33px;top:-74px}
+  .contact p{margin:0;font-size:12px;line-height:1.7;color:var(--fg-soft)}
+  .contact p b{color:var(--fg)}
+
   /* 离屏渲染 PDF 用的容器 */
   #shot{position:fixed;left:-20000px;top:0;width:1123px}
   #shot .sheet{transform:none!important}
@@ -88,7 +118,7 @@
   <button class="btn" id="btnPrint" type="button">打印</button>
   <button class="btn primary" id="btnPdf" type="button" disabled>下载 PDF</button>
 </div></div>
-<div class="tip" id="tip">下面就是 PDF 的样子（A4 横向，共 2 页）。数据每天自动更新，下载到的是当天的版本。</div>
+<div class="tip" id="tip">下面就是 PDF 的样子（A4 横向）。定存数据每天自动更新，下载到的是当天的版本。</div>
 <div class="tip warn" id="wx" hidden>微信里无法直接保存文件：请点右上角「…」，选「在浏览器打开」后再下载。</div>
 
 <div class="stage" id="stage">
@@ -102,7 +132,7 @@
     <div class="legend"><i></i>绿色 = 该期限最高　·　— = 不提供该期限　·　评级为独立评级机构对银行的信用评级，AA 高于 A，A 高于 BBB<span id="fnTd"></span></div>
     <div class="foot">
       <div>利率为银行公开挂牌利率，大额或特殊渠道可能不同，存款前请以银行官网为准。本清单只列事实信息，不构成投资或理财建议。<br>数据来源：termdepositrates.co.nz 汇总的各银行挂牌利率。</div>
-      <div class="r">每日更新的在线版：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br>第 1 页 / 共 2 页</div>
+      <div class="r">每日更新的在线版：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br><span class="pn"></span></div>
     </div>
   </section></div>
 
@@ -130,7 +160,43 @@
     </div>
     <div class="foot">
       <div>税率、存款保障以新西兰税务局（IRD）和储备银行（RBNZ）的官方说明为准。本清单只列事实信息，不构成投资或理财建议，也没有考虑个人财务状况。<br>数据来源：termdepositrates.co.nz 汇总的各银行挂牌利率。</div>
-      <div class="r">在线版（含活期利率和计算器）：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br>第 2 页 / 共 2 页</div>
+      <div class="r">在线版另有税后收益计算器：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br><span class="pn"></span></div>
+    </div>
+  </section></div>
+
+  <div class="frame" id="f3" hidden><section class="sheet" id="p3">
+    <div class="head">
+      <div class="mark">A</div>
+      <div><h1>活期储蓄利率与联系方式</h1><div class="sub">随存随取 · 奖励账户 · 通知存款 · 年利率（%，税前）· 都是浮动利率，银行可以随时调整</div></div>
+      <div class="right"><b id="savUpd"></b><br>吴斯 Aaron Wu 整理</div>
+    </div>
+    <div class="cols3">
+      <div>
+        <div class="sec">随存随取<small>随时存取，没有附加条件</small></div>
+        <table class="s" id="sCall"><thead><tr><th>银行</th><th>账户</th><th class="r">年利率</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div>
+        <div class="sec">奖励账户<small>当月满足条件才有奖励利率</small></div>
+        <table class="s" id="sBonus"><thead><tr><th>银行</th><th>账户</th><th class="r">奖励利率</th></tr></thead><tbody></tbody></table>
+        <div class="sec">通知存款<small>取款要提前通知</small></div>
+        <table class="s" id="sNotice"><thead><tr><th>银行</th><th>账户</th><th class="r">通知期 / 利率</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div>
+        <div class="sec">Revolut 各档位<small>Instant Access Savings</small></div>
+        <table class="s" id="sRevo"><thead><tr><th>档位</th><th>月费</th><th class="r">年利率</th></tr></thead><tbody></tbody></table>
+        <div class="fn" id="sRevoFn" hidden></div>
+        <div class="promo" id="sPromo" hidden></div>
+        <div class="contact">
+          <h3>联系我 · 吴斯 Aaron Wu</h3>
+          <div class="qr"><img src="../assets/wechat-qr.png" alt="微信二维码：吴斯 Aaron"></div>
+          <p>微信：<b>扫码加我</b>，简单说明来意即可</p>
+          <p>邮箱：<b>wsblackmoon@gmail.com</b></p>
+        </div>
+      </div>
+    </div>
+    <div class="foot">
+      <div>活期利率由人工到各银行官网逐条核对，不是每日更新，开户前请以银行官网为准。绿色 = 该类最高。本清单只列事实信息，不构成投资或理财建议。<br>数据来源：各银行官网公布的利率。</div>
+      <div class="r">在线版有每个账户的条件说明和官网链接：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br><span class="pn"></span></div>
     </div>
   </section></div>
 </div>
@@ -139,7 +205,7 @@
 (function(){
   var W=1123,H=794,$=function(id){return document.getElementById(id);};
   var LOGO={'ANZ':'anz','ASB':'asb','BNZ':'bnz','Westpac':'westpac','Kiwibank':'kiwibank','Heartland Bank':'heartland','Co-operative Bank':'coop','SBS Bank':'sbs','TSB Bank':'tsb',
-    'Bank of China':'boc','China Construction Bank':'ccb','ICBC':'icbc','Bank of Baroda':'baroda','Bank of Baroda Freedom 60':'baroda','Rabobank':'rabobank'};
+    'Bank of China':'boc','China Construction Bank':'ccb','ICBC':'icbc','Bank of Baroda':'baroda','Bank of Baroda Freedom 60':'baroda','Rabobank':'rabobank','Revolut':'revolut'};
   var GROUP_TAG={big4:'四大行',cn:'中资'};
   var data=null,day='';
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -196,6 +262,50 @@
     $('tip').className='tip warn';$('tip').textContent='利率数据加载失败，请刷新页面重试。';
   });
 
+  // 页码:活期那页加载成功才算进总页数
+  function pages(){return Array.prototype.filter.call(document.querySelectorAll('.frame'),function(f){return !f.hidden;}).map(function(f){return f.firstElementChild;});}
+  function paginate(){var ps=pages();ps.forEach(function(s,i){var n=s.querySelector('.pn');if(n)n.textContent='第 '+(i+1)+' 页 / 共 '+ps.length+' 页';});}
+  paginate();
+
+  function bankCell(name){
+    var td=el('td','b');
+    if(LOGO[name]){var im=el('img');im.src='logos/'+LOGO[name]+'.png';im.alt='';td.append(im);}else{td.append(el('span','ph'));}
+    td.append(document.createTextNode(name));return td;
+  }
+  function fillSav(id,list,extra){
+    var tb=$(id).querySelector('tbody');tb.textContent='';
+    list.sort(function(a,b){return b.rate-a.rate||a.bank.localeCompare(b.bank);});
+    list.forEach(function(a,i){
+      var tr=el('tr',i===0?'best':null),r=el('td','r');
+      var ex=extra?extra(a):'';
+      if(ex)r.append(el('small',null,ex));
+      r.append(document.createTextNode(a.rate.toFixed(2)));
+      // 账户名里括号里的补充说明在清单里省掉,保持一行;按余额分档的在账户名后注明是哪一档
+      tr.append(bankCell(a.bank),el('td','p',a.product.replace(/（.*）$/,'')+(a.rate_note?' · '+a.rate_note:'')),r);tb.append(tr);
+      if(a.cond){tr.className+=' has-cond';var c=el('tr','cond'),cd=el('td',null,(a.base!=null?'基础 '+a.base.toFixed(2)+'% · ':'')+'条件：'+a.cond);cd.colSpan=3;c.append(cd);tb.append(c);}
+    });
+  }
+  fetch('data/savings.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(sv){
+    var by=function(t){return sv.accounts.filter(function(a){return a.type===t;});};
+    fillSav('sCall',by('call'));
+    fillSav('sBonus',by('bonus'));
+    fillSav('sNotice',by('notice'),function(a){return a.notice_days?a.notice_days+' 天':'';});
+    var rv=sv.revolut||{},tb=$('sRevo').querySelector('tbody');
+    (rv.plans||[]).forEach(function(p){
+      var tr=el('tr'),r=el('td','r');
+      r.append(document.createTextNode(p.rate.toFixed(2)));
+      tr.append(el('td','b',p.plan+(p.note?' *':'')),el('td','p',p.fee?'$'+p.fee.toFixed(2):'免费'),r);tb.append(tr);
+      if(p.note){$('sRevoFn').hidden=false;$('sRevoFn').textContent='* '+p.plan+'：'+p.note;}
+    });
+    var pr=rv.promo;
+    if(pr&&Date.now()<new Date(pr.until+'T23:59:59+13:00').getTime()){
+      var box=$('sPromo');box.hidden=false;box.append(el('b',null,'新客优惠 '+pr.rate.toFixed(2)+'%：'),document.createTextNode(pr.text));
+    }
+    var v=new Date(sv.verified+'T12:00:00+13:00');
+    $('savUpd').textContent='人工核对于 '+v.toLocaleDateString('zh-CN',{timeZone:'Pacific/Auckland',year:'numeric',month:'long',day:'numeric'});
+    $('f3').hidden=false;fit();paginate();
+  }).catch(function(){});
+
   if(/MicroMessenger/i.test(navigator.userAgent))$('wx').hidden=false;
   $('btnPrint').addEventListener('click',function(){window.print();});
 
@@ -216,12 +326,13 @@
   $('btnPdf').addEventListener('click',function(){
     var btn=$('btnPdf');btn.disabled=true;btn.textContent='正在生成…';
     ready().then(function(){
-      return shot($('p1')).then(function(c1){return shot($('p2')).then(function(c2){return [c1,c2];});});
+      // 一页一页渲染,避免同时开几张大画布
+      return pages().reduce(function(acc,sh){return acc.then(function(cs){return shot(sh).then(function(c){cs.push(c);return cs;});});},Promise.resolve([]));
     }).then(function(cs){
       var pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
-      pdf.setProperties({title:'新西兰银行定存利率一览 '+day,author:'吴斯 Aaron Wu'});
+      pdf.setProperties({title:'新西兰银行存款利率清单 '+day,author:'吴斯 Aaron Wu'});
       cs.forEach(function(c,i){if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,297,210);});
-      pdf.save('新西兰定存利率-'+day+'.pdf');
+      pdf.save('新西兰存款利率清单-'+day+'.pdf');
       btn.disabled=false;btn.textContent='下载 PDF';
     }).catch(function(){
       btn.disabled=false;btn.textContent='下载 PDF';
