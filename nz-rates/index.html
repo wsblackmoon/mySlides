@@ -158,8 +158,9 @@
   .res td:first-child,.res th:first-child{min-width:112px}
   .res tr.dim td{opacity:.5}
   .res .net{font-weight:800;color:var(--good)}
-  .quickpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .quickpick .chipbtn{padding:4px 11px;font-size:12.5px}
+  .money.custom{margin-top:8px}
+  .field .hint.jump{color:var(--fg-soft);background:var(--brand-soft);border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.6}
+  .field .hint.jump.up{color:var(--warn);background:var(--warn-soft)}
   .opts{display:grid;gap:10px;margin-bottom:12px}
   .opt{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
   .opt.best{border-color:var(--good);background:var(--good-soft)}
@@ -244,20 +245,31 @@
     <p class="lead">输入金额、存期和其他收入，自动把税算进去，比较三种存法：全部普通定存、全部 PIE 定存、两种拆开存。结果是估算，实际以银行和 IRD 为准。<br>想直接看算好的例子：<a href="example.html" style="color:var(--brand);font-weight:600">上班的小李、退休的王阿姨、财务自由的赵总，各自怎么存利息更多（可下载 PDF）</a></p>
     <div class="calc">
       <div class="panel">
-        <div class="field"><label for="cAmt">存款金额（纽币）</label>
-          <div class="money"><span>NZ$</span><input id="cAmt" type="text" inputmode="numeric" value="1,000,000" autocomplete="off"></div></div>
+        <div class="field"><label for="cAmtSel">存款金额（纽币）</label>
+          <select id="cAmtSel">
+            <option value="50000">5 万</option><option value="100000">10 万</option><option value="200000">20 万</option><option value="300000">30 万</option>
+            <option value="500000">50 万</option><option value="1000000" selected>100 万</option><option value="2000000">200 万</option><option value="3000000">300 万</option>
+            <option value="5000000">500 万</option><option value="x">自己填金额…</option>
+          </select>
+          <div class="money custom" id="cAmtBox" hidden><span>NZ$</span><input id="cAmt" type="text" inputmode="numeric" value="1,000,000" autocomplete="off" aria-label="存款金额"></div></div>
         <div class="field"><label for="cTerm">存期</label><select id="cTerm"></select></div>
-        <div class="field"><label for="cInc">除这笔利息外的全年收入（税前）</label>
-          <div class="money"><span>NZ$</span><input id="cInc" type="text" inputmode="numeric" value="90,000" autocomplete="off"></div>
-          <div class="quickpick" id="cIncPick">
-            <button type="button" class="chipbtn" data-v="0">没有收入</button>
-            <button type="button" class="chipbtn" data-v="50000">5 万</button>
-            <button type="button" class="chipbtn" data-v="90000">9 万</button>
-            <button type="button" class="chipbtn" data-v="200000">20 万</button>
-          </div>
-          <div class="hint">工资、养老金、房租、其他存款利息等应税收入的合计，适用于新西兰税务居民。税率由它自动判定，不用自己选。</div></div>
+        <div class="field"><label for="cIncSel">除这笔利息外的全年收入（税前）</label>
+          <select id="cIncSel">
+            <option value="0">没有收入</option>
+            <option value="10000">1 万（10.5% 档）</option>
+            <option value="30000">3 万（17.5% 档）</option>
+            <option value="50000">5 万（17.5% 档）</option>
+            <option value="70000">7 万（30% 档）</option>
+            <option value="100000" selected>10 万（33% 档）</option>
+            <option value="150000">15 万（33% 档）</option>
+            <option value="200000">18 万以上（39% 档）</option>
+            <option value="x">自己填收入…</option>
+          </select>
+          <div class="money custom" id="cIncBox" hidden><span>NZ$</span><input id="cInc" type="text" inputmode="numeric" value="100,000" autocomplete="off" aria-label="全年收入"></div>
+          <div class="hint">工资、养老金、房租、其他存款利息等应税收入的合计，适用于新西兰税务居民。</div>
+          <div class="hint jump" id="cJump" hidden></div></div>
         <div class="field" id="cModeField"><label for="cMode">付息方式（存期超过 1 年时）</label>
-          <select id="cMode"><option value="simple">到期一次付息（单利）</option><option value="compound">每年复利一次</option></select></div>
+          <select id="cMode"><option value="simple">到期一次付息（单利）</option><option value="compound" selected>每年复利一次</option></select></div>
       </div>
       <div class="panel">
         <div class="summary" id="cSummary"></div>
@@ -644,9 +656,9 @@
     var yT=a?yearly(a,bT.rates[t]/100,t,mode):[],yP=q?yearly(q,bP.rates[t]/100,t,mode):[];
     var n=Math.max(yT.length,yP.length),o={a:a,q:q,bT:bT,bP:bP,gross:0,tax:0},k,gT,gP,pir;
     for(k=0;k<n;k++){
-      gT=yT[k]||0;gP=yP[k]||0;pir=gP?pirOf(S+gT,gP):0;
+      gT=yT[k]||0;gP=yP[k]||0;if(!k)pir=gP?pirOf(S+gT,gP):0;  // PIR 按第一年的收入定,之后各年沿用
       o.gross+=gT+gP;o.tax+=incomeTax(S+gT)-incomeTax(S)+gP*pir;
-      if(!k){o.rwt=rwtTier(S+gT);o.pir=pir;}
+      if(!k){o.rwt=rwtTier(S+gT);o.pir=pir;o.year1=gT+gP;}
     }
     o.net=o.gross-o.tax;return o;
   }
@@ -665,7 +677,7 @@
   var calcTab='td';
   function initCalc(){
     var sel=$('cTerm');
-    data.terms.forEach(function(t){var o=el('option',null,termLabel(t));o.value=t;if(t===12)o.selected=true;sel.append(o);});
+    data.terms.forEach(function(t){var o=el('option',null,termLabel(t));o.value=t;if(t===18)o.selected=true;sel.append(o);});
     ['cAmt','cInc'].forEach(function(id){
       var inp=$(id);
       inp.addEventListener('input',function(){
@@ -674,9 +686,13 @@
         calc();
       });
     });
-    $('cIncPick').addEventListener('click',function(e){
-      var b=e.target.closest('button');if(!b)return;
-      $('cInc').value=Number(b.dataset.v).toLocaleString('en-NZ');calc();
+    // 下拉框选「自己填」时露出输入框
+    [['cAmtSel','cAmtBox','cAmt'],['cIncSel','cIncBox','cInc']].forEach(function(x){
+      $(x[0]).addEventListener('change',function(){
+        var own=$(x[0]).value==='x';$(x[1]).hidden=!own;
+        if(own){$(x[2]).focus();$(x[2]).select();}
+        calc();
+      });
     });
     $('cTab').addEventListener('click',function(e){
       var b=e.target.closest('button');if(!b)return;
@@ -685,14 +701,13 @@
     ['cTerm','cMode'].forEach(function(id){$(id).addEventListener('change',calc);});
     calc();
   }
-  function num(id){return Number($(id).value.replace(/[^\d]/g,''))||0;}
+  function num(id){var v=$(id+'Sel').value;return v==='x'?Number($(id).value.replace(/[^\d]/g,''))||0:Number(v);}
   function calc(){
     var P=num('cAmt'),S=num('cInc'),t=Number($('cTerm').value),mode=$('cMode').value;
     $('cModeField').hidden=t<=12;
-    [].forEach.call($('cIncPick').children,function(b){b.classList.toggle('on',Number(b.dataset.v)===S);});
     var hasPie=!!data.pie,pieTerm=hasPie&&data.pie.banks.some(function(b){return b.rates[t]!=null;});
     var sum=$('cSummary'),opts=$('cOpts'),how=$('cHow');
-    sum.textContent='';opts.textContent='';how.hidden=true;how.textContent='';
+    sum.textContent='';opts.textContent='';how.hidden=true;how.textContent='';$('cJump').hidden=true;
     renderBanks(P,S,t,mode,pieTerm);
     if(!P){sum.textContent='请输入存款金额。';return;}
 
@@ -702,6 +717,7 @@
     var C=pieTerm?bestSplit(S,P,t,mode):null;
     var single=[A,Q].filter(Boolean).sort(function(x,y){return y.net-x.net;})[0];
     if(!single&&!C){sum.textContent='这个金额低于所有银行在 '+termLabel(t)+' 期限的最低起存额。';return;}
+    jumpHint(S,A);
     // 拆开存要比单一存法多出 1% 以上才推荐,差一点点不值得多开一个账户
     var gain=C&&single?C.net-single.net:0,splitWins=C&&(!single||gain>=Math.max(1,single.net*0.01));
     if(C&&single&&gain<1)C=null;
@@ -748,6 +764,16 @@
     how.append(el('b',null,'开户时报的税率：'));
     how.append(document.createTextNode((rec.a?'普通定存报 RWT '+pct2(rec.rwt)+(rec.q?'；':'。'):'')+(rec.q?'PIE 定存报 PIR '+pct2(rec.pir)+'。':'')
       +(rec.a?'银行按 RWT 税率整笔预扣，和实际应缴的差额由 IRD 年终结算，上面的税后利息是结算后的数字。':'')));
+  }
+  // 跳档提示:普通定存的利息叠在其他收入上面,可能把总收入推进更高的税档
+  function jumpHint(S,A){
+    var j=$('cJump');if(!A)return;
+    var g=A.year1,from=rwtTier(S),to=rwtTier(S+g),lo=0,parts=[];
+    BRACKETS.forEach(function(b){var f=Math.max(S,lo),e=Math.min(S+g,b[0]);if(e>f)parts.push(money(e-f)+' 按 '+pct2(b[1]));lo=b[0];});
+    j.hidden=false;j.className='hint jump'+(to>from?' up':'');
+    j.textContent=(S?'你的收入在 '+pct2(from)+' 档。':'')+'全部存普通定存，第一年利息约 '+money(g)+(S?'，总收入到 '+money(S+g):'')
+      +(to>from?'，'+(S?'跨进 ':'最高到 ')+pct2(to)+' 档：'+parts.join('，')+'。':'，'+(S?'还在这一档，':'')+'整笔按 '+pct2(to)+' 扣。')
+      +(to>0.28?'PIE 定存不叠加收入，最高只扣 28%。':'');
   }
   // 逐家银行:整笔存在这一家、这一种产品,税后能拿多少
   function renderBanks(P,S,t,mode,pieTerm){
