@@ -168,6 +168,8 @@
   .opt-h{display:flex;justify-content:space-between;gap:6px 12px;align-items:baseline;flex-wrap:wrap}
   .opt-n{font-weight:800;font-size:15px}
   .opt-n .badge{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:var(--good);color:var(--bg-card);font-size:11.5px;font-weight:700;vertical-align:1px}
+  .opt-n .rank{display:inline-block;width:22px;height:22px;line-height:22px;margin-right:8px;border-radius:50%;background:var(--bg-soft);border:1px solid var(--line);color:var(--fg-soft);font-size:12.5px;text-align:center;vertical-align:1px}
+  .opt.best .rank{background:var(--good);border-color:var(--good);color:var(--bg-card)}
   .opt-v{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
   .opt.best .opt-v{color:var(--good)}
   .opt-d{font-size:13px;color:var(--fg-soft);margin-top:3px;line-height:1.55}
@@ -275,7 +277,7 @@
         <div class="summary" id="cSummary"></div>
         <div class="opts" id="cOpts"></div>
         <div class="how" id="cHow" hidden></div>
-        <div class="legend">色条长度 = 税前利息，深色部分 = 扣完税到手的。每种存法都取当前利率最高、金额够起存额的银行。PIR 看最近两个纳税年度，这里假设那两年的收入和现在一样；刚从普通定存转进 PIE 的头一两年，PIR 可能更高。存期超过 1 年按每年计一次税。这里只比利息，没有考虑存款保障每家机构 10 万的上限。</div>
+        <div class="legend">色条长度 = 税前利息，深色部分 = 扣完税到手的。三种存法按税后利息从高到低排。每种存法都取当前利率最高、金额够起存额的银行；计算器不含中资银行和印度的银行，它们的利率见下方总表。PIR 看最近两个纳税年度，这里假设那两年的收入和现在一样；刚从普通定存转进 PIE 的头一两年，PIR 可能更高。存期超过 1 年按每年计一次税。这里只比利息，没有考虑存款保障每家机构 10 万的上限。</div>
         <div class="res-h"><h3 id="cResTitle"></h3>
           <div class="chips" id="cTab"><button type="button" class="chipbtn on" data-p="td">普通定存</button><button type="button" class="chipbtn" data-p="pie">PIE 定存</button></div></div>
         <div class="tablewrap" style="box-shadow:none"><table class="res" id="cRes"><thead></thead><tbody></tbody></table></div>
@@ -664,16 +666,20 @@
   }
   // 拆开存:按固定步长试每一种拆法,取到手最多的
   function bestSplit(S,P,t,mode){
-    var step=P>=200000?1000:100,best=null,a,bT,bP,o;
+    var step=P>=200000?1000:100,best=null,a,bT,bP,o,td=tdBanks(),pie=pieBanks();
     if(P/step>2000)step=Math.ceil(P/2000/1000)*1000;
     for(a=step;a<P;a+=step){
-      bT=bestBank(data.banks,t,a);bP=bestBank(data.pie.banks,t,P-a);
+      bT=bestBank(td,t,a);bP=bestBank(pie,t,P-a);
       if(!bT||!bP)continue;
       o=plan(S,a,bT,P-a,bP,t,mode);
       if(!best||o.net>best.net+0.005)best=o;
     }
     return best;
   }
+  // 计算器不算中资银行和印度的银行(利率总表里照常列出)
+  function calcOk(b){return b.group!=='cn'&&!/Baroda|Bank of India/.test(b.name);}
+  function tdBanks(){return data.banks.filter(calcOk);}
+  function pieBanks(){return data.pie?data.pie.banks.filter(calcOk):[];}
   var calcTab='td';
   function initCalc(){
     var sel=$('cTerm');
@@ -705,14 +711,14 @@
   function calc(){
     var P=num('cAmt'),S=num('cInc'),t=Number($('cTerm').value),mode=$('cMode').value;
     $('cModeField').hidden=t<=12;
-    var hasPie=!!data.pie,pieTerm=hasPie&&data.pie.banks.some(function(b){return b.rates[t]!=null;});
+    var hasPie=!!data.pie,pieTerm=hasPie&&pieBanks().some(function(b){return b.rates[t]!=null;});
     var sum=$('cSummary'),opts=$('cOpts'),how=$('cHow');
     sum.textContent='';opts.textContent='';how.hidden=true;how.textContent='';$('cJump').hidden=true;
     renderBanks(P,S,t,mode,pieTerm);
     if(!P){sum.textContent='请输入存款金额。';return;}
 
     // 三种存法
-    var bT=bestBank(data.banks,t,P),bP=pieTerm?bestBank(data.pie.banks,t,P):null;
+    var bT=bestBank(tdBanks(),t,P),bP=pieTerm?bestBank(pieBanks(),t,P):null;
     var A=bT?plan(S,P,bT,0,null,t,mode):null,Q=bP?plan(S,0,null,P,bP,t,mode):null;
     var C=pieTerm?bestSplit(S,P,t,mode):null;
     var single=[A,Q].filter(Boolean).sort(function(x,y){return y.net-x.net;})[0];
@@ -725,6 +731,7 @@
     var maxGross=Math.max.apply(null,[A,Q,C].filter(Boolean).map(function(x){return x.gross;}));
 
     function bankTxt(b){return b.name+' '+pct(b.rates[t]);}
+    var cards=[];
     function card(title,o,desc,why){
       var c=el('div','opt'+(o&&o===rec?' best':'')+(o?'':' off')),h=el('div','opt-h'),n=el('div','opt-n',title);
       if(o&&o===rec)n.append(el('span','badge',more?'推荐':'最划算'));
@@ -737,13 +744,17 @@
         c.append(bar,el('div','opt-d','税前利息 '+money(o.gross)+' · 扣税 '+money(o.tax)+'（占利息 '+pct2(o.tax/o.gross)+'）'
           +(o===rec?'':(o.net>rec.net?' · 比推荐的存法多 '+money(o.net-rec.net)+'，差得不多':' · 比'+(more?'推荐的存法':'最划算的')+'少 '+money(rec.net-o.net)))));
       }
-      opts.append(c);
+      cards.push({o:o,c:c,n:n});
     }
     card('全部存普通定存',A,A&&bankTxt(A.bT)+' · 利息和其他收入加在一起，按个人税率分段扣','金额低于普通定存的最低起存额');
     card('全部存 PIE 定存',Q,Q&&bankTxt(Q.bP)+' · 整笔按 PIR '+pct2(Q.pir)+' 扣',
       !hasPie?'暂时没有 PIE 定存数据':(!pieTerm?termLabel(t)+' 这个期限没有银行提供 PIE 定存':'金额低于 PIE 定存的最低起存额'));
     card('拆开存：一部分普通定存，一部分 PIE',C,C&&money(C.a)+' 普通定存（'+bankTxt(C.bT)+'）+ '+money(C.q)+' PIE（'+bankTxt(C.bP)+'，PIR '+pct2(C.pir)+'）',
       pieTerm?'拆开存不会比上面的存法多拿利息':'这个期限没有 PIE 定存，没法拆');
+
+    // 排序:推荐的排第一,其余按税后利息从高到低,做不了的排最后
+    cards.sort(function(x,y){return (!!y.o-!!x.o)||((y.o===rec)-(x.o===rec))||(x.o?y.o.net-x.o.net:0);});
+    cards.forEach(function(x,i){if(x.o)x.n.prepend(el('span','rank',String(i+1)));opts.append(x.c);});
 
     // 结论
     var name=rec===C?'拆开存':(rec===A?'全部存普通定存':'全部存 PIE 定存');
@@ -780,7 +791,7 @@
     if(!pieTerm)calcTab='td';
     $('cTab').hidden=!pieTerm;
     [].forEach.call($('cTab').children,function(b){b.classList.toggle('on',b.dataset.p===calcTab);});
-    var pie=calcTab==='pie',list=pie?data.pie.banks:data.banks;
+    var pie=calcTab==='pie',list=pie?pieBanks():tdBanks();
     $('cResTitle').textContent='整笔存在一家银行，各家的税后利息（'+(pie?'PIE 定存':'普通定存')+'）';
     var rows=list.filter(function(b){return b.rates[t]!=null;}).map(function(b){
       var o=pie?plan(S,0,null,P,b,t,mode):plan(S,P,b,0,null,t,mode);
