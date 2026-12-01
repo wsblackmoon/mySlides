@@ -143,10 +143,12 @@
      h1:'小李：有工资，20 万怎么存利息更多？',
      say:'工资卡在 ASB，定期也顺手存在那里。换个存法，一年能多拿多少？',
      tax:'按新西兰税务居民、2025 年 4 月 1 日起的个人所得税税率计算，假设除工资和这笔利息外没有其他收入'},
-    {id:'wang',no:'故事二',name:'王阿姨',age:60,role:'已退休',sal:0,P:500000,
-     h1:'王阿姨：没有工资，50 万怎么存利息更多？',
-     say:'我没有工资，也还没到领养老金的年纪，就靠这 50 万的利息。听说利息要扣三成的税？',
-     tax:'按新西兰税务居民、2025 年 4 月 1 日起的个人所得税税率计算，假设全年没有其他应税收入'},
+    // 王阿姨的 sal 是养老金(NZ Super):单身独居,2026 年 4 月 1 日起税前每周 $647.37(每两周 $1,294.74),一年 52 周。
+    // 每年 4 月 1 日调整,到时按 Work and Income 公布的税前金额改 sal
+    {id:'wang',no:'故事二',name:'王阿姨',age:65,role:'已退休 · 领养老金',sal:33663,salName:'养老金',P:500000,
+     h1:'王阿姨：领养老金，50 万怎么存利息更多？',
+     say:'我 65 岁开始领养老金了，另外有 50 万存款吃利息。养老金加上利息，税怎么扣？哪种存法划算？',
+     tax:'按新西兰税务居民、2025 年 4 月 1 日起的个人所得税税率计算；养老金按单身独居、2026 年 4 月 1 日起的税前金额（每两周 $1,294.74）计，假设除养老金和这笔利息外没有其他应税收入'},
     {id:'zhao',no:'故事三',name:'赵总',age:50,role:'财务自由',sal:0,P:2000000,
      h1:'赵总：不上班，200 万怎么存利息更多？',
      say:'不上班，一年大半时间在外面旅行。朋友说钱多就该存 PIE 定存，是这样吗？',
@@ -163,7 +165,7 @@
       +'<div class="right"><b class="upd">正在加载…</b><br>吴斯 Aaron Wu 整理</div></div>'
       +'<div class="top"><div class="who">'
       +'<div class="id"><img class="av" src="people/'+p.id+'.svg" alt=""><div class="nm">'+p.name+'<small>'+p.age+' 岁 · '+p.role+'</small></div></div>'
-      +'<div class="chips"><span>'+(p.sal?'年薪 '+money(p.sal):'没有工资')+'</span><span>存款 '+money(p.P)+'</span><span>存 12 个月</span></div>'
+      +'<div class="chips"><span>'+(p.sal?(p.salName||'年薪')+' '+money(p.sal)+(p.salName?' / 年':''):'没有工资')+'</span><span>存款 '+money(p.P)+'</span><span>存 12 个月</span></div>'
       +'<div class="say">「'+p.say+'」</div></div>'
       +'<div class="opts"><h3>几种存法，一年到手多少<span><i class="n"></i>到手利息<i class="x"></i>扣掉的税</span></h3><div id="'+p.id+'Opts"></div></div></div>'
       +'<div class="verdict"><span class="vt">结论</span><span id="'+p.id+'V"></span></div>'
@@ -255,39 +257,40 @@
     return {p:p,A:A,Q:Q,rec:rec,short:rec===Q?'**有工资**，利息按最高一档扣税；PIE 最高只扣 28%，到手更多。':'**有工资**，这次是利率最高的普通定存到手更多。'};
   }
 
-  // ---------- 故事二:王阿姨,没有工资 ----------
+  // ---------- 故事二:王阿姨,领养老金 ----------
   function storyWang(p,d){
     var td=elig(d.banks,p.P),pl=d.pie?elig(d.pie.banks,p.P):[];
     var hi=td[0],A=tdOpt('普通定存 · '+who(hi,td)+'（利率最高）',hi,p),opts=[A],B=null,Q=null,Q2=null;
     var n=Math.round(p.P/CAP),each=elig(d.banks,CAP).slice(0,n);
     if(n>1&&n*CAP===p.P&&each.length===n){
-      var g=each.reduce(function(s,b){return s+CAP*b.rates[T]/100;},0),tx=tdTax(0,g);
+      var g=each.reduce(function(s,b){return s+CAP*b.rates[T]/100;},0),tx=tdTax(p.sal,g);
       B=mk('普通定存 · 分到 '+n+' 家，每家 10 万',null,'平均 '+(g/p.P*100).toFixed(2)+'%',g,tx,'扣税 '+money(tx)+'（实际 '+pc(tx/g)+'）');opts.push(B);
     }
+    var total=p.sal+A.gross;
     if(pl.length){
-      var gp=p.P*pl[0].rates[T]/100,p1=S.pirOf(0,gp),p2=S.pirOf(A.gross,gp);
+      var gp=p.P*pl[0].rates[T]/100,p1=S.pirOf(p.sal,gp),p2=S.pirOf(total,gp);
       Q=pieOpt('PIE 定存 · '+who(pl[0],pl)+'（利率最高）',pl[0],p,p1);opts.push(Q);
-      // PIR 看前两个税年(有一年符合就行):之前存普通定存,利息算应税收入,刚转进 PIE 的头一两年用不了最低一档
+      // PIR 看前两个税年(有一年符合就行):之前存普通定存,利息算应税收入,刚转进 PIE 的头一两年 PIR 可能更高
       if(p2>p1){Q2=pieOpt('PIE 定存 · 刚从普通定存转来的头一两年',pl[0],p,p2);opts.push(Q2);}
     }
     var rec=clearlyBetter(Q,A)?Q:A;
     drawOpts(p.id+'Opts',opts,rec);
     S.rich($(p.id+'V'),rec===A
-      ?'**不用折腾 PIE，挑利率最高的普通定存**，一年到手 **'+money(A.net)+'**，实际税负只有 '+pc(A.tax/A.gross)+'。'+(B?'想让 '+wan(p.P)+'全部在存款保障范围内，分到 '+n+' 家只少拿 '+money(A.net-B.net)+'。':'')
+      ?'**挑利率最高的普通定存**，一年到手 **'+money(A.net)+'**，这笔利息的实际税负 '+pc(A.tax/A.gross)+'。'+(B?'想让 '+wan(p.P)+'全部在存款保障范围内，分到 '+n+' 家只少拿 '+money(A.net-B.net)+'。':'')
       :'**存 PIE 定存**，按 '+pc(Q.pir)+' 扣税，一年到手 **'+money(Q.net)+'**，比利率最高的普通定存多 '+money(Q.net-A.net)+'。');
-    var ps=S.parts(0,A.gross),st=$(p.id+'Steps');
-    li(st,'税前利息：'+money(p.P)+' × '+rt(hi)+' = **'+money(A.gross)+'**，这就是全年的总收入');
-    li(st,'没有工资，利息从最低一档开始分段算：'+expr(ps)+' = **'+money(A.tax)+'**');
-    li(st,'相当于整笔利息的 '+pc(A.tax/A.gross)+'，到手 '+money(A.gross)+' − '+money(A.tax)+' = '+money(A.net),'res');
-    if(Q)li(st,'PIE 定存：全年 PIE 收入 '+money(Q.gross)+'，没有其他应税收入，PIR 是 '+pc(Q.pir)+'，扣 '+money(Q.tax)+'，到手 '+money(Q.net));
-    bracketBar($(p.id+'Bar'),Math.max(60000,Math.ceil(A.gross*1.3/10000)*10000),[{from:0,to:A.gross,text:'利息 '+money(A.gross),cls:'int'}],0,A.gross);
-    var pt=$(p.id+'Pts'),tier=rwtTier(A.gross),pre=A.gross*tier;
-    li(pt,'**跟银行报 '+pc(tier)+'**：全年收入 '+money(A.gross)+' 落在这一档。没报的话银行按 33% 先扣 '+money(A.gross*0.33)+'，多扣的要等 IRD 年终结算。');
-    if(Q&&rec===A)li(pt,'**PIE 帮不上忙**：就算按最低的 '+pc(Q.pir)+' 扣，到手 '+money(Q.net)+'，比普通定存'+gap(Q,A)+'，因为利率低一点。');
-    if(Q2)li(pt,'**刚转进 PIE 的头一两年更不划算**：PIR 看前两年的收入，之前的利息 '+money(A.gross)+' 超过 $15,600，只能用 '+pc(Q2.pir)+'，到手 '+money(Q2.net)+'。');
+    var ps=S.parts(p.sal,total),st=$(p.id+'Steps'),top=ps[ps.length-1].rate;
+    li(st,'养老金也是应税收入：一年税前 '+money(p.sal)+'，已经在 **'+pc(rwtTier(p.sal))+'** 这一档');
+    li(st,'普通定存的利息叠在养老金上面算：'+money(p.sal)+' + '+money(A.gross)+' = '+money(total)+(ps.length===1?'，全部落在 '+pc(top)+' 这一档':'，跨到 '+pc(top)+' 档'));
+    li(st,'普通定存（'+hi.name+' '+rt(hi)+'）：扣税 '+expr(ps)+' = '+money(A.tax)+'，到手 **'+money(A.net)+'**','res');
+    if(Q)li(st,'PIE 定存（'+pl[0].name+' '+rt(pl[0])+'）不叠养老金，整笔按 PIR '+pc(Q.pir)+' 扣：'+money(Q.gross)+' × '+pc(Q.pir)+' = '+money(Q.tax)+'，到手 '+money(Q.net));
+    bracketBar($(p.id+'Bar'),Math.ceil(total*1.22/10000)*10000,[{from:0,to:p.sal,text:'养老金 '+money(p.sal),cls:'sal'},{from:p.sal,to:total,text:'利息',cls:'int'}],p.sal,total);
+    var pt=$(p.id+'Pts'),tier=rwtTier(total),pre=A.gross*tier;
+    li(pt,'**跟银行报 '+pc(tier)+'**：养老金加利息，全年收入 '+money(total)+' 落在这一档。'+(pre-A.tax>=1?'银行按 '+pc(tier)+' 整笔预扣 '+money(pre)+'，实际应缴 '+money(A.tax)+'，多扣的 '+money(pre-A.tax)+' 由 IRD 年终退回。':'报低了年底要补税。'));
+    if(Q&&rec===A)li(pt,'**PIE 帮不上忙**：PIR 是 '+pc(Q.pir)+'，到手 '+money(Q.net)+'，比普通定存'+gap(Q,A)+'。税率差不多，利率低一点就输了。');
+    if(Q2)li(pt,'**刚转进 PIE 的头一两年更不划算**：PIR 看前两年的收入，之前养老金加利息 '+money(total)+' 超过 '+(Q2.pir===0.28?'$53,500':'$15,600')+'，只能用 '+pc(Q2.pir)+'，到手 '+money(Q2.net)+'。');
     if(B)li(pt,'**每家不超过 10 万**：存款保障是每人每家 10 万纽币。分到利率最高的 '+n+' 家，一年少拿 '+money(A.net-B.net)+'。');
-    li(pt,'65 岁开始领养老金以后，养老金也算应税收入，到时候要重新算一遍。');
-    return {p:p,A:A,Q:Q,rec:rec,short:rec===A?'**没有工资、金额不大**，税本来就低：挑利率最高的普通定存，报对税率，每家不超过 10 万。':'**没有工资**，PIE 按最低一档扣税，这次到手更多。'};
+    li(pt,'**养老金不会因为有存款而减少**：NZ Super 不审查收入和资产，利息只影响要交多少税。');
+    return {p:p,A:A,Q:Q,rec:rec,short:rec===A?'**领养老金**，利息叠在养老金上分段扣；PIE 的税率省不了多少，普通定存利率高一点，到手更多。':'**领养老金**，这次是 PIE 定存按 '+pc(Q.pir)+' 扣税，到手更多。'};
   }
 
   // ---------- 故事三:赵总,没有工资、金额大 ----------
@@ -344,7 +347,7 @@
     out.forEach(function(r){
       var p=r.p,c=el('div','pcard p-'+p.id),id=el('div','id'),im=el('img','av'),nm=el('div','nm',p.name);
       im.src='people/'+p.id+'.svg';im.alt='';
-      nm.append(el('small',null,(p.sal?'年薪 '+wan(p.sal):'没有工资')+' · 存 '+wan(p.P)));
+      nm.append(el('small',null,(p.sal?(p.salName||'年薪')+' '+wan(p.sal):'没有工资')+' · 存 '+wan(p.P)));
       id.append(im,nm);
       var t=el('table');
       [['普通定存最高 '+r.A.rateTxt,r.A],['PIE 定存最高 '+(r.Q?r.Q.rateTxt:''),r.Q]].forEach(function(x){
@@ -356,7 +359,7 @@
       c.append(id,t,S.rich(el('p'),r.short));cards.append(c);
     });
     var A=$('sumA');
-    li(A,'**普通定存**的利息算进全年收入，按累进税率分段扣：有工资的，利息叠在工资上面，直接按最高那一档；没有工资的，从最低的 10.5% 算起。');
+    li(A,'**普通定存**的利息算进全年收入，按累进税率分段扣：有工资或养老金的，利息叠在上面，从已经到的那一档接着算；没有工资的，从最低的 10.5% 算起。');
     li(A,'**PIE 定存**不叠工资，整笔按一个 PIR 税率扣：10.5%、17.5% 或 28%，看前两年的收入，最高 28%。');
     li(A,'所以要把**利率和税率放在一起比**：个人税率在 30% 及以上，PIE 通常更划算；税率低的，普通定存利率高一点就赢了。');
     var B=$('sumB');
