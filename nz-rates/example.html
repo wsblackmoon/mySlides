@@ -135,6 +135,8 @@
   var T=12,CAP=100000;                    // 存期(月)、存款保障每家每人的上限
   // 举例只在读者常用的银行里比:印资银行(对华人读者太小众)和有年龄等特殊条件的产品不参与
   var SKIP=['Bank of India','Bank of Baroda'];
+  // 举例不用中资银行和印度的银行(和主页计算器一致;利率总表里照常列出)
+  function skip(b){return b.group==='cn'||SKIP.indexOf(b.name)>=0;}
   // 三个人物。sal 年薪(没有工资填 0),P 存款;home 是小李工资卡所在的银行
   var PEOPLE=[
     {id:'li',no:'故事一',name:'小李',age:35,role:'上班族',sal:90000,P:200000,home:'ASB',
@@ -174,7 +176,7 @@
   S.init({title:'存定期怎么存利息更多：三个人的例子',file:'新西兰存定期怎么存利息更多-三个例子'});
 
   // amt 这么多钱能存的产品,按 12 个月利率从高到低
-  function elig(banks,amt){return banks.filter(function(b){return b.rates[T]!=null&&!b.note&&SKIP.indexOf(b.name)<0&&(!b.min_deposit||amt>=b.min_deposit);})
+  function elig(banks,amt){return banks.filter(function(b){return b.rates[T]!=null&&!b.note&&!skip(b)&&(!b.min_deposit||amt>=b.min_deposit);})
     .sort(function(a,b){return b.rates[T]-a.rates[T]||a.name.localeCompare(b.name);});}
   function who(b,l){var n=l.filter(function(x){return x.rates[T]===b.rates[T];}).length;return b.name+(n>1?' 等 '+n+' 家':'');}
   function rt(b){return b.rates[T].toFixed(2)+'%';}
@@ -322,7 +324,7 @@
     if(Q&&rec===A)li(pt,'**「钱多就存 PIE」不一定对**：PIE 的好处是最高只扣 28%。赵总没有工资，普通定存的实际税负只有 '+pc(A.tax/A.gross)+'，比 28% 还低。');
     if(pre>A.tax)li(pt,'**银行预扣的比实际多**：全年收入落在 '+pc(tier)+' 档，银行按 '+pc(tier)+' 先扣 '+money(pre)+'，实际应缴 '+money(A.tax)+'，多扣的 '+money(pre-A.tax)+' 由 IRD 年终结算。');
     li(pt,'**'+wan(p.P)+'远超每家 10 万的存款保障**，要看银行评级：'+hi.name+' 评级 '+(hi.rating||'未列出')+(B?'；评级 '+aa.rating+' 的 '+aa.name+' '+rt(aa)+'，到手少 '+money(A.net-B.net):'')+'。');
-    var lad=[6,24].map(function(m){var l=d.banks.filter(function(b){return b.rates[m]!=null&&!b.note&&SKIP.indexOf(b.name)<0;}).sort(function(x,y){return y.rates[m]-x.rates[m];})[0];return l?S.termLabel(m)+'最高 '+l.rates[m].toFixed(2)+'%':null;}).filter(Boolean);
+    var lad=[6,24].map(function(m){var l=d.banks.filter(function(b){return b.rates[m]!=null&&!b.note&&!skip(b);}).sort(function(x,y){return y.rates[m]-x.rates[m];})[0];return l?S.termLabel(m)+'最高 '+l.rates[m].toFixed(2)+'%':null;}).filter(Boolean);
     li(pt,'**常年在外，分几笔错开到期**'+(lad.length?'（'+lad.join('，')+'）':'')+'，随时有一笔快到期；到期自动续存前先看一眼利率。');
     li(pt,'这里按新西兰税务居民计算。长期在海外可能改变税务居民身份，利息的扣税方式也会跟着变，出发前向 IRD 或会计师确认。');
     return {p:p,A:A,Q:Q,rec:rec,short:rec===A?'**没有工资、金额大**，普通定存分段计税，实际税负比 PIE 的 28% 低，还是普通定存划算。':(rec===C?'**没有工资、金额大**，拆开存：普通定存用掉低税档，其余存 PIE。':'**没有工资、金额大**，这次是 PIE 定存到手更多。')};
@@ -361,7 +363,7 @@
     li(B,'**存款保障**：每人在每家持牌存款机构最多保障 10 万纽币，金额大可以分散存放，或者看银行的信用评级。');
     li(B,'**税率要报对**：普通定存报 RWT 税率，PIE 报 PIR。报错了年终由 IRD 结算，多退少补。');
     li(B,'**利率会变**：这里是当天的挂牌利率，存之前以银行官网或银行的报价为准。');
-    li(B,'**比较范围**：四大行、中资银行和其他主要银行，不含有年龄等特殊条件的产品。');
+    li(B,'**比较范围**：四大行和其他主要本地银行，不含中资银行、印度的银行，也不含有年龄等特殊条件的产品。');
     $('fSum').hidden=false;
   });
 })();
