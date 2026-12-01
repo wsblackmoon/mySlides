@@ -677,7 +677,7 @@
   var calcTab='td';
   function initCalc(){
     var sel=$('cTerm');
-    data.terms.forEach(function(t){var o=el('option',null,termLabel(t));o.value=t;if(t===18)o.selected=true;sel.append(o);});
+    data.terms.forEach(function(t){var o=el('option',null,termLabel(t));o.value=t;if(t===12)o.selected=true;sel.append(o);});
     ['cAmt','cInc'].forEach(function(id){
       var inp=$(id);
       inp.addEventListener('input',function(){
