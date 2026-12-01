@@ -14,7 +14,7 @@ index.html              # 主页：导航(个人主页/作品集/AI战略咨询)
   ├─ slides.html        # 幻灯片版(可选)
   ├─ web.html           # 网页阅读版
   └─ images/            # 该文的配图
-nz-rates/               # 「新西兰存款利率」页面(主页导航第 4 个入口);pdf.html / example.html 是可下载成 PDF 的清单和举例
+nz-rates/               # 「新西兰存款利率」页面(主页导航第 4 个入口);pdf.html / example.html 是可下载成 PDF 的清单和举例(举例里的人物头像在 people/)
   └─ data/              # rates.json(当前利率)+ history.jsonl(每日快照),由采集脚本生成,勿手改;savings.json(活期储蓄)人工维护
 private/                # 私享会:构建生成的加密页面(勿手改)
 tools/vault-build.mjs   # 私享会加密构建脚本(每份资料独立口令)
@@ -67,7 +67,7 @@ assets/                 # 微信二维码等公共图
   - **不要用 interest.co.nz**:它的使用条款明确禁止自动采集、系统性复制和 AI 平台采集。其他聚合站也不作为利率来源。
   - 读官网的门路:Heartland、TSB、SBS、Westpac 用 curl 就能读;Kiwibank 有公开数据接口 `rates.kiwibank.co.nz/api/v1/rates`;Co-operative Bank 读 `/api/content/content/website/rates`;ANZ、ASB、BNZ、Rabobank、Revolut 要用浏览器打开;Bank of India 官网有验证页,读不到,目前没收录。
 - **PDF 清单**(`nz-rates/pdf.html`,利率总表筛选栏里的「下载 PDF 清单」):三张 A4 横向版面(普通定存总表;PIE 定存 + 税务/保障说明;活期储蓄 + 联系方式),读 `rates.json` 和 `savings.json`,所以定存跟着每日数据自动更新,活期跟着人工核对更新(`savings.json` 读不到时自动只出前两页)。
-- **举例 PDF**(`nz-rates/example.html`,计算器说明里有入口):「100 万纽币存 12 个月到手多少」,一页讲一种情况(有工作 / 没工作 / 改存 PIE / 汇总 + 联系方式),数字全部按当天利率算。脚本开头的 `P`、`T`、`SAL`(「有工作」假设年薪 10 万)、`SKIP`(不参与举例的银行:Bank of India、Bank of Baroda,读者以华人为主,这两家太小众,总表里仍然列出)、`PICKS`(固定列出的 ASB = 四大行代表、Kiwibank = 本地银行代表)可以改。
+- **举例 PDF**(`nz-rates/example.html`,计算器说明里有入口):三个虚构人物各占一页,最后一页汇总 + 联系方式,数字全部按当天利率算。人物在脚本开头的 `PEOPLE` 里(年薪 `sal`、存款 `P`、开场白 `say`):小李(35 岁上班族,年薪 9 万,存 20 万,工资卡在 ASB)、王阿姨(60 岁退休,没有工资,存 50 万)、赵总(50 岁财务自由,没有工资,存 200 万)。每页是「人物卡 + 几种存法到手多少的横条 + 结论 + 税怎么算 + 要知道的几点」,各人的存法和文字在 `storyLi` / `storyWang` / `storyZhao` 里。**结论是算出来的不是写死的**:利率变了,「最划算的存法」会跟着变(差距不到 1% 不换存法,见 `clearlyBetter`),改文案时两种结果的分支都要顾到。头像是手画的 SVG,在 `nz-rates/people/`(`li.svg` / `wang.svg` / `zhao.svg`)。`SKIP`(不参与举例的银行:Bank of India、Bank of Baroda,读者以华人为主,这两家太小众,总表里仍然列出)和 `CAP`(存款保障每家 10 万)可以改。
 - 两份 PDF 页面共用 `nz-rates/sheet.css`(版面)和 `nz-rates/sheet.js`(预览缩放、页码、读利率、税率 `BRACKETS` / `pirOf`、下载和打印)。「下载 PDF」在浏览器里用 html2canvas + jsPDF(点击时才从 cdnjs 加载)把每张版面各渲染成一页;「打印」走浏览器打印(有 `@page` 横向样式)。版面是固定 1123×794px,加行加字后要确认没溢出(页脚被挤出就是溢出了)。税率表、存款保障等说明和 `index.html` 里的是几份,税率档位变了要一起改。联系方式是邮箱和 `assets/wechat-qr.png`(用 CSS 裁掉头像昵称只露二维码,换图后要重新对位置)。
 - 内容边界:**只采数字**,说明文字自己写,不搬原站文案;银行 logo 用各银行官网自己的站点图标(存在 `nz-rates/logos/`),不从聚合站拿;页脚保留数据来源链接和「不构成投资建议」声明。
 - 税率、存款保障等说明以官方为准:利息预扣税(RWT)和 PIR 看 IRD,存款保障计划看 RBNZ(`rbnz.govt.nz/dcs`);官方调整后同步改 `nz-rates/index.html` 里的说明和计算器选项。计算器的「收入情况」选「无工作」时按个人所得税累进税率分年计税(脚本里的 `BRACKETS`;PIE 则按 `pirFor` 自动判定 PIR),税率档位变了这两处和 `TAX`、`RWT_CAP` 要一起改。
