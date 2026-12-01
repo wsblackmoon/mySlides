@@ -265,8 +265,8 @@
     if(pl.length){
       var gp=p.P*pl[0].rates[T]/100,p1=S.pirOf(0,gp),p2=S.pirOf(A.gross,gp);
       Q=pieOpt('PIE 定存 · '+who(pl[0],pl)+'（利率最高）',pl[0],p,p1);opts.push(Q);
-      // PIR 看前两年:之前存普通定存,利息算应税收入,刚转进 PIE 时用不了最低一档
-      if(p2>p1){Q2=pieOpt('PIE 定存 · 刚从普通定存转来的头两年',pl[0],p,p2);opts.push(Q2);}
+      // PIR 看前两个税年(有一年符合就行):之前存普通定存,利息算应税收入,刚转进 PIE 的头一两年用不了最低一档
+      if(p2>p1){Q2=pieOpt('PIE 定存 · 刚从普通定存转来的头一两年',pl[0],p,p2);opts.push(Q2);}
     }
     var rec=clearlyBetter(Q,A)?Q:A;
     drawOpts(p.id+'Opts',opts,rec);
@@ -282,7 +282,7 @@
     var pt=$(p.id+'Pts'),tier=rwtTier(A.gross),pre=A.gross*tier;
     li(pt,'**跟银行报 '+pc(tier)+'**：全年收入 '+money(A.gross)+' 落在这一档。没报的话银行按 33% 先扣 '+money(A.gross*0.33)+'，多扣的要等 IRD 年终结算。');
     if(Q&&rec===A)li(pt,'**PIE 帮不上忙**：就算按最低的 '+pc(Q.pir)+' 扣，到手 '+money(Q.net)+'，比普通定存'+gap(Q,A)+'，因为利率低一点。');
-    if(Q2)li(pt,'**刚转进 PIE 的头两年更不划算**：PIR 看前两年的收入，之前的利息 '+money(A.gross)+' 超过 $15,600，只能用 '+pc(Q2.pir)+'，到手 '+money(Q2.net)+'。');
+    if(Q2)li(pt,'**刚转进 PIE 的头一两年更不划算**：PIR 看前两年的收入，之前的利息 '+money(A.gross)+' 超过 $15,600，只能用 '+pc(Q2.pir)+'，到手 '+money(Q2.net)+'。');
     if(B)li(pt,'**每家不超过 10 万**：存款保障是每人每家 10 万纽币。分到利率最高的 '+n+' 家，一年少拿 '+money(A.net-B.net)+'。');
     li(pt,'65 岁开始领养老金以后，养老金也算应税收入，到时候要重新算一遍。');
     return {p:p,A:A,Q:Q,rec:rec,short:rec===A?'**没有工资、金额不大**，税本来就低：挑利率最高的普通定存，报对税率，每家不超过 10 万。':'**没有工资**，PIE 按最低一档扣税，这次到手更多。'};
