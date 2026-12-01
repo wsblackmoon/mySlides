@@ -57,7 +57,7 @@ assets/                 # 微信二维码等公共图
 
 ## 新西兰存款利率(`nz-rates/`)
 
-主页导航里的独立页面:各银行定存利率总表(普通定存 / PIE 定存切换,排序/筛选)、最高利率速览、税后收益计算器、中文说明。银行名统一显示英文。页面用 JS 读取 `nz-rates/data/rates.json` 渲染。
+主页导航里的独立页面:各银行定存利率总表(普通定存 / PIE 定存切换,排序/筛选)、最高利率速览、税后收益计算器(自动比较普通定存 / PIE / 拆开存)、中文说明。银行名统一显示英文。页面用 JS 读取 `nz-rates/data/rates.json` 渲染。
 
 - 数据:`python3 tools/nz-rates-scrape.py` 从 termdepositrates.co.nz 的普通定存总表和 PIE 表采集(一天一次,只取利率/评级/起存额这些事实数据),写入 `rates.json`(PIE 在 `pie` 字段;PIE 表采集失败时沿用上一份并打印警告,不影响主表),并往 `history.jsonl` 追加当天快照(留给以后做走势图)。`--check` 只校验不写文件。
 - **每日自动更新**:`.github/workflows/nz-rates.yml` 每天 UTC 02:30 跑一次采集,数据有变化就由 `github-actions[bot]` 提交到 main。所以 **main 上会有机器人的提交:本地推送前先 `git pull --rebase origin main`**。也可以在 GitHub Actions 页面手动点 Run workflow,或 `gh workflow run nz-rates`。
@@ -70,7 +70,7 @@ assets/                 # 微信二维码等公共图
 - **举例 PDF**(`nz-rates/example.html`,计算器说明里有入口):三个虚构人物各占一页,最后一页汇总 + 联系方式,数字全部按当天利率算。人物在脚本开头的 `PEOPLE` 里(年薪 `sal`、存款 `P`、开场白 `say`):小李(35 岁上班族,年薪 9 万,存 20 万,工资卡在 ASB)、王阿姨(60 岁退休,没有工资,存 50 万)、赵总(50 岁财务自由,没有工资,存 200 万)。每页是「人物卡 + 几种存法到手多少的横条 + 结论 + 税怎么算 + 要知道的几点」,各人的存法和文字在 `storyLi` / `storyWang` / `storyZhao` 里。**结论是算出来的不是写死的**:利率变了,「最划算的存法」会跟着变(差距不到 1% 不换存法,见 `clearlyBetter`),改文案时两种结果的分支都要顾到。头像是手画的 SVG,在 `nz-rates/people/`(`li.svg` / `wang.svg` / `zhao.svg`)。`SKIP`(不参与举例的银行:Bank of India、Bank of Baroda,读者以华人为主,这两家太小众,总表里仍然列出)和 `CAP`(存款保障每家 10 万)可以改。
 - 两份 PDF 页面共用 `nz-rates/sheet.css`(版面)和 `nz-rates/sheet.js`(预览缩放、页码、读利率、税率 `BRACKETS` / `pirOf`、下载和打印)。「下载 PDF」在浏览器里用 html2canvas + jsPDF(点击时才从 cdnjs 加载)把每张版面各渲染成一页;「打印」走浏览器打印(有 `@page` 横向样式)。版面是固定 1123×794px,加行加字后要确认没溢出(页脚被挤出就是溢出了)。税率表、存款保障等说明和 `index.html` 里的是几份,税率档位变了要一起改。联系方式是邮箱和 `assets/wechat-qr.png`(用 CSS 裁掉头像昵称只露二维码,换图后要重新对位置)。
 - 内容边界:**只采数字**,说明文字自己写,不搬原站文案;银行 logo 用各银行官网自己的站点图标(存在 `nz-rates/logos/`),不从聚合站拿;页脚保留数据来源链接和「不构成投资建议」声明。
-- 税率、存款保障等说明以官方为准:利息预扣税(RWT)和 PIR 看 IRD,存款保障计划看 RBNZ(`rbnz.govt.nz/dcs`);官方调整后同步改 `nz-rates/index.html` 里的说明和计算器选项。计算器的「收入情况」选「无工作」时按个人所得税累进税率分年计税(脚本里的 `BRACKETS`;PIE 则按 `pirFor` 自动判定 PIR),税率档位变了这两处和 `TAX`、`RWT_CAP` 要一起改。
+- 税率、存款保障等说明以官方为准:利息预扣税(RWT)和 PIR 看 IRD,存款保障计划看 RBNZ(`rbnz.govt.nz/dcs`);官方调整后同步改 `nz-rates/index.html` 里的说明和计算器选项。计算器输入金额、存期和「除这笔利息外的全年收入」,自动比较三种存法(全部普通定存 / 全部 PIE / 拆开存,`plan` 和 `bestSplit`)并标出最划算的:普通定存利息叠在其他收入上按累进税率算(`BRACKETS`),PIE 整笔按 `pirOf` 判定的 PIR 算;拆开存要比单一存法多 1% 以上才推荐。税率档位变了,`BRACKETS`、`pirOf` 和说明文字要一起改。
 
 ## 私享会(每份资料独立口令)
 
