@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>新西兰存款利率 · 各银行定存利率对比与计算器 | 吴斯 Aaron Wu</title>
+<title>新西兰存款利率 · 各银行定存、PIE、活期利率清单与计算器 | 吴斯 Aaron Wu</title>
 <meta name="description" content="新西兰各银行定期存款（Term Deposit）利率中文对比：ANZ、ASB、BNZ、Westpac、Kiwibank、中国银行、建设银行、工商银行等 1 个月到 5 年利率，含 PIE 定存，每日更新，附税后收益计算器。" />
 <meta property="og:title" content="新西兰存款利率 · 各银行定存利率对比" />
 <meta property="og:description" content="1 个月到 5 年定存利率一页看全，每日更新，附税后收益计算器。" />
@@ -67,24 +67,16 @@
   .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px color-mix(in srgb,#22c55e 25%,transparent);flex:none;position:relative;top:-1px}
   .stale{margin-top:14px;padding:11px 15px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:14px;font-weight:600;border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
 
-  /* 速览 */
-  .qlabel{margin:24px 0 10px;font-size:13px;font-weight:700;color:var(--fg-soft);display:flex;align-items:center;gap:10px}
-  .qlabel:after{content:"";flex:1;height:1px;background:var(--line)}
-  .qlabel small{font-weight:500;color:var(--fg-faint);font-size:12.5px}
-  .quick{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
-  @media(min-width:760px){.quick{grid-template-columns:repeat(4,1fr)}}
-  .q{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
-  .q .k{font-size:12.5px;color:var(--fg-faint);font-weight:700;letter-spacing:.04em}
-  .q .v{font-size:clamp(26px,4vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:4px;background:linear-gradient(120deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
-  .q .b{font-size:13.5px;color:var(--fg);font-weight:600;margin-top:2px}
-  .q .t{font-size:12.5px;color:var(--fg-faint)}
+  /* 头部的跳转按钮 */
+  .jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .jump a{border:1px solid var(--line);background:var(--bg-card);color:var(--fg-soft);border-radius:999px;padding:7px 15px;font-size:13.5px;font-weight:600}
+  .jump a:hover{border-color:var(--brand);color:var(--brand)}
+  .jump a.pdf{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+  .jump a.pdf:hover{background:var(--brand);color:#fff}
 
   /* 筛选 */
-  .filters{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 12px;align-items:center}
   .fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .flabel{font-size:12.5px;color:var(--fg-faint);font-weight:700;margin-right:2px}
-  a.pdfbtn{text-decoration:none;border-color:var(--brand);color:var(--brand);background:var(--brand-soft);align-self:center;white-space:nowrap}
-  a.pdfbtn:hover{background:var(--brand);color:#fff}
   .chipbtn{border:1px solid var(--line);background:var(--bg-card);color:var(--fg-soft);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
   .chipbtn:hover{border-color:var(--brand)}
   .chipbtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -105,7 +97,6 @@
   a.bl{color:inherit}
   a.bl:after{content:" ↗";font-weight:400;font-size:.8em;color:var(--fg-faint)}
   a.bl:hover{color:var(--brand)}a.bl:hover:after{color:var(--brand)}
-  .q a.bl:after{content:none}
   .bm{font-size:11.5px;color:var(--fg-soft);margin-top:3px;line-height:1.4;white-space:normal}
   .tag{display:inline-block;padding:0 6px;border-radius:5px;font-size:11px;font-weight:700;margin-right:4px;background:var(--bg-soft);color:var(--fg-soft)}
   .tag.cn{background:#fdecec;color:#c8423d}.tag.big4{background:var(--brand-soft);color:var(--brand)}
@@ -115,29 +106,64 @@
   td.top{background:var(--good-soft);color:var(--good);font-weight:800}
   tbody tr:hover td{background:var(--bg-soft)}
   tbody tr:hover td.top{background:var(--good-soft)}
-  .pienote{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--brand-soft);font-size:13.5px;color:var(--fg-soft)}
-  .pienote b{color:var(--brand)}
   .legend{font-size:12.5px;color:var(--fg-faint);margin-top:10px}
   .legend b{color:var(--good)}
 
-  /* 活期储蓄 */
-  .sav td,.sav th{white-space:normal;vertical-align:top}
-  .sav th:first-child,.sav td:first-child{min-width:150px}
-  .sav td.r{font-size:17px;font-weight:800;color:var(--fg);white-space:nowrap}
-  .sav td.r small{display:block;font-size:11.5px;font-weight:500;color:var(--fg-faint);white-space:nowrap}
-  .sav td.c{text-align:left;font-size:13px;color:var(--fg-soft);min-width:170px;line-height:1.55}
-  .sav td.c a,.sav .cmob a{color:var(--brand);white-space:nowrap}
-  .sav .cmob{display:none;font-size:12.5px;color:var(--fg-soft);line-height:1.55;margin-top:6px}
-  @media(max-width:640px){.sav td.c,.sav th:nth-child(3){display:none}.sav .cmob{display:block}.sav th:first-child,.sav td:first-child{position:static;border-right:0}}
-  .tag.call{background:var(--good-soft);color:var(--good)}.tag.bonus{background:var(--warn-soft);color:var(--warn)}.tag.notice{background:var(--brand-soft);color:var(--brand)}
-  .promo{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:var(--good-soft);color:var(--fg);font-size:14px;border:1px solid color-mix(in srgb,var(--good) 25%,transparent)}
-  .promo b{color:var(--good)}
-  .revo{margin-top:18px}
-  .revo h3{margin:0 0 4px;font-size:16.5px}
-  .revo p{margin:0 0 10px;color:var(--fg-soft);font-size:13.5px}
-  .revo td,.revo th{padding:8px 8px;white-space:normal}
-  .revo td:first-child,.revo th:first-child{min-width:0;position:static;border-right:0}
-  .revo td:nth-child(2),.revo td:nth-child(3){white-space:nowrap}
+  /* 紧凑清单(和 PDF 清单同一种表格):一家银行一行 */
+  #table{padding-top:26px}
+  .sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:38px 0 10px;padding-bottom:8px;border-bottom:2px solid var(--fg)}
+  .sh:first-child{margin-top:0}
+  .sh h2{margin:0;font-size:20px}
+  .sh .sub{font-size:12.5px;color:var(--fg-soft)}
+  .sh .fgroup{margin-left:auto}
+  .sh .chipbtn{padding:4px 11px;font-size:12.5px}
+  table.t{font-size:13px}
+  table.t a.bl:after,table.s a.bl:after{content:none}
+  table.t th{padding:7px 6px;font-size:11.5px}
+  table.t td{padding:0 6px;height:34px}
+  table.t th:first-child,table.t td:first-child{min-width:0;padding-left:12px}
+  table.t td.b{font-weight:700}
+  table.t td.b .lg{width:17px;height:17px;border-radius:4px;vertical-align:-3px;margin-right:7px}
+  table.t td.b .ph{display:inline-block;width:17px;margin-right:7px}
+  table.t td.b .tag{margin:0 0 0 6px;font-size:10px;padding:1px 5px;vertical-align:1px}
+  table.t td.m{font-size:11.5px;color:var(--fg-soft)}
+  /* 手机上省掉起存额一列和分组标签,让利率早点露出来 */
+  @media(max-width:640px){table.t td.b .tag,table.t .min{display:none}table.t td{height:32px}table.t td,table.t th{padding-left:4px;padding-right:4px}table.t td.b{max-width:132px;overflow:hidden;text-overflow:ellipsis}table.t td.b .lg,table.t td.b .ph{margin-right:5px}}
+
+  /* 活期储蓄:三栏小表 */
+  .cols3{display:grid;gap:6px 22px}
+  @media(min-width:900px){.cols3{grid-template-columns:1.3fr 1.15fr 1fr;align-items:start}}
+  .cols3>div{min-width:0}
+  .sec{display:flex;align-items:baseline;gap:8px;margin:6px 0 6px;font-size:14px;font-weight:800}
+  .sec small{font-size:11.5px;font-weight:500;color:var(--fg-faint)}
+  table.s{font-size:12.5px;margin-bottom:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg-card)}
+  table.s th{padding:6px 8px;font-size:11px;text-align:left;position:static}
+  table.s td{padding:0 8px;height:30px;text-align:left;white-space:nowrap}
+  table.s th:first-child,table.s td:first-child{position:static;min-width:0;border-right:0}
+  table.s thead th:first-child{background:var(--bg-soft)}
+  table.s th.r,table.s td.r{text-align:right}
+  table.s td.b{font-weight:700}
+  table.s td.b .lg{width:15px;height:15px;border-radius:3px;vertical-align:-3px;margin-right:6px}
+  table.s td.b .ph{display:inline-block;width:15px;margin-right:6px}
+  table.s td.p{color:var(--fg-soft);white-space:normal;line-height:1.35}
+  table.s td.p a{color:inherit}
+  table.s td.p a:hover{color:var(--brand)}
+  table.s td.r{font-weight:800;color:var(--fg)}
+  table.s td.r small{font-weight:500;color:var(--fg-faint);font-size:10.5px;margin-right:6px}
+  table.s tr.best td.r{color:var(--good)}
+  table.s tr.has-cond td{border-bottom:0;height:27px}
+  table.s tr.cond td,table.s tr.more td{height:auto;padding:0 8px 7px 29px;font-size:11.5px;color:var(--fg-faint);white-space:normal;line-height:1.5}
+  table.s tr.more td{color:var(--fg-soft);background:var(--bg-soft);padding-top:6px}
+  table.s tr.tog{cursor:pointer}
+  table.s tr.tog td.p:after{content:" ▾";color:var(--fg-faint);font-size:10px}
+  table.s tr.tog.open td.p:after{content:" ▴"}
+  table.s tbody tr:hover td{background:none}
+  table.s tbody tr.tog:hover td{background:var(--bg-soft)}
+  table.s tbody tr.more:hover td{background:var(--bg-soft)}
+  .promo{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:var(--brand-soft);color:var(--fg-soft);font-size:12.5px;line-height:1.6}
+  .promo b{color:var(--brand)}
+  .promo a{color:var(--brand)}
+  .fn{font-size:11.5px;color:var(--fg-faint);margin:-8px 0 12px;line-height:1.5}
 
   /* 计算器 */
   .calc{display:grid;gap:18px;margin-top:20px}
@@ -179,20 +205,24 @@
   .opt.best .opt-bar i{background:var(--good)}
   .how{font-size:13.5px;color:var(--fg-soft);padding:10px 14px;border-radius:12px;border:1px dashed var(--line);line-height:1.65}
   .how b{color:var(--fg)}
-  .res-h{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center;margin:22px 0 10px}
+  .res-h{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center;margin:14px 0 10px}
   .res-h h3{margin:0;font-size:15px}
   .res-h .chips{display:flex;gap:6px}
 
-  /* 说明 */
-  .faq{display:grid;gap:14px;margin-top:20px}
-  @media(min-width:760px){.faq{grid-template-columns:1fr 1fr}}
-  .faq .panel h3{margin:0 0 8px;font-size:16.5px}
-  .faq .panel p{margin:0 0 8px;color:var(--fg-soft);font-size:14.5px}
-  .faq .panel p:last-child{margin-bottom:0}
-  .faq .panel b{color:var(--fg)}
-  .faq a,.disc a{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
-  .mini{width:100%;font-size:13.5px;margin:6px 0 8px}
-  .mini td,.mini th{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line);position:static;background:none;min-width:0;border-right:0;white-space:normal}
+  /* 说明:四张紧凑的说明卡 */
+  .notes{display:grid;gap:14px;margin-top:18px}
+  @media(min-width:760px){.notes{grid-template-columns:1fr 1fr}}
+  .note{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg-card)}
+  .note h3{margin:0 0 7px;font-size:15.5px}
+  .note p{margin:0 0 7px;color:var(--fg-soft);font-size:13.5px;line-height:1.7}
+  .note p:last-child{margin-bottom:0}
+  .note b{color:var(--fg)}
+  .note a,.disc a{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
+  details.more{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+  details.more summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--fg-soft)}
+  details.more summary:hover{color:var(--brand)}
+  .mini{width:100%;font-size:13px;margin:4px 0 8px}
+  .mini td,.mini th{padding:4px 8px;text-align:left;border-bottom:1px solid var(--line);position:static;background:none;min-width:0;border-right:0;white-space:normal}
   .mini th{font-size:12px;color:var(--fg-faint)}
   .disc{margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--bg-soft);border:1px solid var(--line);font-size:13.5px;color:var(--fg-soft)}
   .disc b{color:var(--fg)}
@@ -232,11 +262,59 @@
 <section class="hero">
   <div class="wrap">
     <span class="eyebrow">新西兰存款利率</span>
-    <h1>新西兰各银行定存利率，<span class="grad">一页看全</span></h1>
+    <h1>新西兰各银行存款利率，<span class="grad">一页看全</span></h1>
     <div class="stamp"><span class="dot"></span><span id="stamp">正在加载最新利率…</span></div>
     <div class="stale" id="stale" hidden></div>
     <noscript><div class="stale">这个页面需要开启 JavaScript 才能显示利率表。</div></noscript>
-    <div id="quick"></div>
+    <div class="jump">
+      <a href="#calc">计算器：怎么存税后利息最多</a>
+      <a href="#guide">扣税和存款保障说明</a>
+      <a href="example.html">三个人的例子</a>
+      <a class="pdf" href="pdf.html" title="A4 版利率清单，可下载成 PDF 转发">下载 PDF 清单</a>
+    </div>
+  </div>
+</section>
+
+<section id="table">
+  <div class="wrap">
+    <div class="sh"><h2>普通定存</h2><span class="sub">各银行挂牌年利率（%，税前）· 点表头可按该期限排序</span>
+      <div class="fgroup" id="fGroup">
+        <button class="chipbtn on" data-g="all">全部</button>
+        <button class="chipbtn" data-g="big4">四大行</button>
+        <button class="chipbtn" data-g="cn">中资</button>
+        <button class="chipbtn" data-g="other">其他</button>
+      </div></div>
+    <div class="tablewrap"><table class="t" id="tTd"><thead></thead><tbody></tbody></table></div>
+    <div class="legend"><b>绿色</b> = 该期限最高 · 「—」= 不提供该期限 · 评级 AA 高于 A，A 高于 BBB<span id="fnTd"></span> · 手机上可左右滑动</div>
+
+    <div id="pieBlock">
+    <div class="sh"><h2>PIE 定存</h2><span class="sub" id="pieSub">各银行挂牌年利率（%，税前）· 按 PIR 计税，最高 28%</span></div>
+    <div class="tablewrap"><table class="t" id="tPie"><thead></thead><tbody></tbody></table></div>
+    </div>
+
+    <div id="savBlock" hidden>
+    <div class="sh"><h2>活期储蓄</h2><span class="sub" id="savStamp"></span></div>
+    <div class="stale" id="savStale" style="margin:0 0 12px" hidden></div>
+    <div class="cols3">
+      <div>
+        <div class="sec">随存随取<small>随时存取，没有附加条件</small></div>
+        <table class="s" id="sCall"><thead><tr><th>银行</th><th>账户</th><th class="r">年利率</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div>
+        <div class="sec">奖励账户<small>当月满足条件才有奖励利率</small></div>
+        <table class="s" id="sBonus"><thead><tr><th>银行</th><th>账户</th><th class="r">奖励利率</th></tr></thead><tbody></tbody></table>
+        <div class="sec">通知存款<small>取款要提前通知</small></div>
+        <table class="s" id="sNotice"><thead><tr><th>银行</th><th>账户</th><th class="r">通知期 / 利率</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div id="revo" hidden>
+        <div class="sec">Revolut 各档位<small>利率跟会员档位走</small></div>
+        <table class="s" id="sRevo"><thead><tr><th>档位</th><th>月费</th><th class="r">年利率</th><th class="r">存多少才划算</th></tr></thead><tbody></tbody></table>
+        <div class="fn" id="sRevoFn"></div>
+        <div class="promo" id="revoPromo" hidden></div>
+      </div>
+    </div>
+    <div class="legend"><b>绿色</b> = 该类最高 · 带 ▾ 的行点一下看条件说明 · 账户名链接到银行官网 · 都是浮动利率，银行可以随时调整</div>
+    </div>
   </div>
 </section>
 
@@ -277,99 +355,41 @@
         <div class="summary" id="cSummary"></div>
         <div class="opts" id="cOpts"></div>
         <div class="how" id="cHow" hidden></div>
-        <div class="legend">色条长度 = 税前利息，深色部分 = 扣完税到手的。三种存法按税后利息从高到低排。每种存法都取当前利率最高、金额够起存额的银行；计算器不含中资银行和印度的银行，它们的利率见下方总表。PIR 看最近两个纳税年度，这里假设那两年的收入和现在一样；刚从普通定存转进 PIE 的头一两年，PIR 可能更高。存期超过 1 年按每年计一次税。这里只比利息，没有考虑存款保障每家机构 10 万的上限。</div>
+        <div class="legend">色条长度 = 税前利息，深色部分 = 扣完税到手的。三种存法按税后利息从高到低排。每种存法都取当前利率最高、金额够起存额的银行；计算器不含中资银行和印度的银行，它们的利率见上面的清单。PIR 看最近两个纳税年度，这里假设那两年的收入和现在一样；刚从普通定存转进 PIE 的头一两年，PIR 可能更高。存期超过 1 年按每年计一次税。这里只比利息，没有考虑存款保障每家机构 10 万的上限。</div>
+        <details class="more"><summary>看每家银行整笔存的税后利息</summary>
         <div class="res-h"><h3 id="cResTitle"></h3>
           <div class="chips" id="cTab"><button type="button" class="chipbtn on" data-p="td">普通定存</button><button type="button" class="chipbtn" data-p="pie">PIE 定存</button></div></div>
         <div class="tablewrap" style="box-shadow:none"><table class="res" id="cRes"><thead></thead><tbody></tbody></table></div>
         <div class="legend">灰色行 = 金额低于该银行的最低起存额</div>
+        </details>
       </div>
     </div>
   </div>
 </section>
 
-<section id="table">
+<section id="guide">
   <div class="wrap">
-    <span class="eyebrow">利率总表</span>
-    <h2 id="tblTitle">各银行定存年利率（%）</h2>
-    <p class="lead" id="tblLead">点击某个期限的表头，可以按这个期限的利率从高到低排序。利率为税前年利率。</p>
-    <div class="filters">
-      <div class="fgroup" id="fProd"><span class="flabel">产品</span>
-        <button class="chipbtn on" data-p="td">普通定存</button>
-        <button class="chipbtn" data-p="pie">PIE 定存</button>
-        <button class="chipbtn" data-p="sav" id="savChip" hidden>活期储蓄</button>
-      </div>
-      <div class="fgroup" id="fSav" hidden><span class="flabel">类型</span>
-        <button class="chipbtn on" data-s="all">全部</button>
-        <button class="chipbtn" data-s="call">随存随取</button>
-        <button class="chipbtn" data-s="bonus">奖励账户</button>
-        <button class="chipbtn" data-s="notice">通知存款</button>
-      </div>
-      <div class="fgroup" id="fGroup"><span class="flabel">银行</span>
-        <button class="chipbtn on" data-g="all">全部</button>
-        <button class="chipbtn" data-g="big4">四大行</button>
-        <button class="chipbtn" data-g="cn">中资银行</button>
-        <button class="chipbtn" data-g="other">其他银行</button>
-      </div>
-      <div class="fgroup" id="fTerm"><span class="flabel">期限</span>
-        <button class="chipbtn on" data-t="all">全部</button>
-        <button class="chipbtn" data-t="short">短期（≤12 个月）</button>
-        <button class="chipbtn" data-t="long">长期（18 个月以上）</button>
-      </div>
-      <a class="chipbtn pdfbtn" href="pdf.html" title="A4 版定存利率清单，可下载成 PDF 转发">下载 PDF 清单</a>
-    </div>
-    <div id="tdBlock">
-    <div class="pienote" id="pieNote" hidden></div>
-    <div class="tablewrap"><table id="rates"><thead></thead><tbody></tbody></table></div>
-    <div class="legend"><b>绿色</b> = 当前列表中该期限的最高利率 · 「—」= 该银行不提供这个期限 · 手机上可左右滑动表格</div>
-    </div>
-    <div id="savBlock" hidden>
-    <div class="stamp" style="margin:0 0 12px"><span class="dot"></span><span id="savStamp"></span></div>
-    <div class="stale" id="savStale" hidden></div>
-    <div class="tablewrap"><table class="sav" id="sav"><thead><tr><th>银行 / 账户</th><th>年利率</th><th style="text-align:left">条件与说明</th></tr></thead><tbody></tbody></table></div>
-    <div class="legend">随存随取 = 随时可取、没有附加条件 · 奖励账户 = 满足条件才有奖励利率 · 通知存款 = 取款要提前若干天通知</div>
-    <div class="promo" id="revoPromo" hidden></div>
-    <div class="panel revo" id="revo" hidden>
-      <h3>Revolut：利率跟会员档位走</h3>
-      <p>Revolut 的活期利率取决于你订的会员档位，付费档利率更高，但要交月费。最后一列只算「利息减月费」，没算会员的其他权益。</p>
-      <div class="tablewrap" style="box-shadow:none"><table id="revoTbl"><thead><tr><th>档位</th><th>月费</th><th>年利率</th><th>存多少才比免费档划算</th></tr></thead><tbody></tbody></table></div>
-    </div>
-    </div>
-  </div>
-</section>
-
-<section id="guide" class="soft">
-  <div class="wrap">
-    <span class="eyebrow">看懂定存</span>
-    <h2>几个常被问到的问题</h2>
-    <div class="faq">
-      <div class="panel"><h3>定期存款（Term Deposit）是什么？</h3>
-        <p>把一笔钱存进银行，约定一个固定期限，利率在存入那天就锁定。期间市场利率涨也好、跌也好，都不影响你这笔存款。</p>
-        <p>代价是<b>流动性</b>：没到期想取出来，一般要提前通知银行，利息也会被扣减。所以只适合放一段时间内确定用不到的钱。</p></div>
-      <div class="panel"><h3>表里的利率怎么读？</h3>
-        <p>都是<b>税前年利率</b>。存 6 个月、年利率 3.6%，拿到的利息大约是本金的 1.8%，再扣掉利息税。</p>
-        <p>每家银行有<b>最低起存额</b>，从 $1,000 到 $100,000 不等。金额特别大或走特殊渠道时，银行给的利率可能和挂牌利率不一样，可以直接问银行。</p></div>
-      <div class="panel"><h3>信用评级怎么看？</h3>
-        <p>评级是独立评级机构对银行偿债能力的评估，<b>AA 高于 A，A 高于 BBB</b>，后面的 + / − 是同一档里的微调。BBB− 及以上属于通常所说的「投资级」。</p>
-        <p>表里多数是标普或惠誉的评级；Kiwibank 的 A1 是穆迪的写法，大致相当于标普的 A+。评级越低，银行给的利率往往越高，这是对风险的补偿。评级只是参考，不是保证。</p></div>
-      <div class="panel"><h3>银行倒闭了，存款有保障吗？</h3>
-        <p>新西兰从 <b>2025 年 7 月 1 日</b>起实行存款保障计划（Depositor Compensation Scheme）：每位存款人在<b>每家</b>持牌存款机构最多保障 <b>10 万纽币</b>，超出的部分不在保障范围内。</p>
-        <p>金额较大时，可以分散存到几家机构。具体产品是否在保障范围内，请向银行确认，或查看<a href="https://www.rbnz.govt.nz/dcs" target="_blank" rel="noopener">新西兰储备银行的说明</a>。</p></div>
-      <div class="panel"><h3>利息怎么扣税？</h3>
-        <p>银行在付息时直接代扣<b>利息预扣税（RWT）</b>，税率按你的全年应税总收入选择（2024 年 7 月 31 日起的档位）：</p>
+    <div class="sh"><h2>说明</h2><span class="sub">扣税、PIE、存款保障和几种存款的区别</span></div>
+    <div class="notes">
+      <div class="note"><h3>利息怎么扣税</h3>
+        <p>普通定存和活期由银行在付息时代扣<b>利息预扣税（RWT）</b>，税率按全年应税总收入选：</p>
         <table class="mini"><tr><th>全年应税总收入</th><th>RWT 税率</th></tr>
           <tr><td>$15,600 及以下</td><td>10.5%</td></tr><tr><td>$15,601 – $53,500</td><td>17.5%</td></tr><tr><td>$53,501 – $78,100</td><td>30%</td></tr><tr><td>$78,101 – $180,000</td><td>33%</td></tr><tr><td>$180,001 及以上</td><td>39%</td></tr></table>
-        <p>没有向银行提供 IRD 号时，会按 <b>45%</b> 扣。税率选低了，年底可能要补税。</p>
-        <p>RWT 只是预扣，纳税年度结束后 IRD 会按累进税率算总账。<b>没有工作、利息是唯一收入</b>时，实际税负会低于所在档位的税率：比如全年利息 $41,500，前 $15,600 按 10.5%，其余按 17.5%，合计约 $6,171，实际约 14.9%。计算器里把「收入情况」选成「无工作」，就按这个口径算。</p>
-        <p>非新西兰税务居民适用另一套规则，请咨询银行或税务顾问。来源：<a href="https://www.ird.govt.nz/income-tax/withholding-taxes/resident-withholding-tax-rwt/using-the-right-rwt-tax-rate" target="_blank" rel="noopener">新西兰税务局（IRD）</a>。</p></div>
-      <div class="panel"><h3>活期、奖励账户、通知存款有什么区别？</h3>
-        <p><b>随存随取</b>的活期储蓄账户最灵活，但四大行的普通活期利率很低。<b>奖励账户</b>平时只有很低的基础利率，当月满足条件（比如有存入、没取款）才给奖励利率。</p>
-        <p><b>通知存款</b>介于活期和定存之间：没有固定到期日，但取款要提前 32 天、60 天或 90 天通知，利率通常比活期高。这三类都是<b>浮动利率</b>，和定存的锁定利率不同。</p></div>
-      <div class="panel"><h3>PIE 定存是什么？</h3>
-        <p>部分银行另外提供 PIE 形式的定存。它的收益不按 RWT 扣税，而是按你的 <b>PIR 税率</b>，只有 10.5%、17.5%、28% 三档，<b>最高 28%</b>。对个人税率在 30% 及以上的人，同样的利率下，PIE 的税后收益更高。</p>
-        <p>PIR 看最近两个纳税年度：有一年应税收入不超过 $15,600、加上 PIE 收入后不超过 $53,500，用 10.5%；有一年应税收入不超过 $53,500、加上 PIE 收入后不超过 $78,100，用 17.5%；其余用 28%。可以用 <a href="https://www.ird.govt.nz/income-tax/income-tax-for-individuals/types-of-individual-income/portfolio-investment-entity-income-for-individuals/prescribed-investor-rates/find-my-prescribed-investor-rate" target="_blank" rel="noopener">IRD 的 PIR 查询工具</a>确认自己的税率。</p>
-        <p>PIE 的起存额通常更高，可选期限也少一些；是否在存款保障范围内取决于产品结构，请向银行确认。在利率总表里切换到「PIE 定存」就能查看；上面的计算器会把普通定存、PIE 定存和拆开存放在一起比。</p></div>
+        <p>没有向银行提供 IRD 号时按 <b>45%</b> 扣；税率选低了，年底要补税。</p>
+        <p>RWT 只是预扣。利息算进全年收入，叠在工资、养老金等其他收入上面，由 IRD 年终按累进税率分段结算；上面的计算器就按这个口径算。</p>
+        <p>非新西兰税务居民适用另一套规则。来源：<a href="https://www.ird.govt.nz/income-tax/withholding-taxes/resident-withholding-tax-rwt/using-the-right-rwt-tax-rate" target="_blank" rel="noopener">新西兰税务局（IRD）</a>。</p></div>
+      <div class="note"><h3>PIE 定存是什么</h3>
+        <p>部分银行另外提供 PIE 形式的定存。收益不按 RWT 扣税，而是整笔按你的 <b>PIR 税率</b>：只有 10.5%、17.5%、28% 三档，<b>最高 28%</b>。个人税率在 30% 及以上的人，同样的利率下 PIE 的税后收益更高。</p>
+        <p>PIR 看最近两个纳税年度，有一年符合就行：应税收入不超过 $15,600、加上 PIE 收入后不超过 $53,500，用 10.5%；应税收入不超过 $53,500、加上 PIE 收入后不超过 $78,100，用 17.5%；其余用 28%。可以用 <a href="https://www.ird.govt.nz/income-tax/income-tax-for-individuals/types-of-individual-income/portfolio-investment-entity-income-for-individuals/prescribed-investor-rates/find-my-prescribed-investor-rate" target="_blank" rel="noopener">IRD 的 PIR 查询工具</a>确认。</p>
+        <p>PIE 的起存额通常更高，可选期限少一些；是否在存款保障范围内取决于产品结构，请向银行确认。</p></div>
+      <div class="note"><h3>存款保障与评级</h3>
+        <p>新西兰从 <b>2025 年 7 月 1 日</b>起实行存款保障计划：每位存款人在<b>每家</b>持牌存款机构最多保障 <b>10 万纽币</b>，超出部分不在保障范围内。金额较大时可以分散存放。详见<a href="https://www.rbnz.govt.nz/dcs" target="_blank" rel="noopener">新西兰储备银行的说明</a>。</p>
+        <p>评级是独立评级机构对银行偿债能力的评估，<b>AA 高于 A，A 高于 BBB</b>，+ / − 是同一档里的微调，BBB− 及以上属于「投资级」。Kiwibank 的 A1 是穆迪的写法，大致相当于标普的 A+。评级越低，利率往往越高，这是对风险的补偿。</p></div>
+      <div class="note"><h3>定存、活期、通知存款的区别</h3>
+        <p><b>定期存款</b>的利率在存入那天锁定，期间市场利率涨跌都不影响；没到期想取，一般要提前通知银行，利息也会被扣减。表里都是<b>税前年利率</b>：存 6 个月、年利率 3.6%，利息约为本金的 1.8%。金额特别大时，银行给的利率可能和挂牌利率不同。</p>
+        <p><b>随存随取</b>最灵活，但四大行的普通活期利率很低。<b>奖励账户</b>平时只有基础利率，当月满足条件才给奖励利率。<b>通知存款</b>取款要提前 32、60 或 90 天通知，利率通常比活期高。这三类都是<b>浮动利率</b>。</p></div>
     </div>
-    <div class="disc" style="background:var(--bg-card)">
+    <div class="disc">
       <p style="margin:0"><b>免责声明：</b>本页只提供事实信息，按利率高低排列，不构成任何投资或理财建议，也没有考虑你的个人财务状况。存款前请到银行官网或向银行确认最新利率和完整条款。</p>
     </div>
   </div>
@@ -429,14 +449,23 @@
     d.append(a);return d;
   }
 
-  var sav=null,data=null,state={prod:'td',group:'all',term:'all',sort:12};
-  function prod(p){return (p||state.prod)==='pie'&&data.pie?data.pie:data;}
+  var sav=null,data=null,state={group:'all',sort:12};
+  // 清单里的银行格:logo + 名字(链接到官网)+ 分组标签
+  function bankCell(name,group,star){
+    var td=el('td','b'),u=BANK_URL[name];
+    if(LOGO[name]){var im=el('img','lg');im.src='logos/'+LOGO[name]+'.png';im.alt='';im.loading='lazy';im.onerror=function(){im.remove();};td.append(im);}
+    else td.append(el('span','ph'));
+    if(u){var a=el('a','bl',name);a.href=u;a.target='_blank';a.rel='noopener';a.title='打开 '+name+' 官网（新窗口）';td.append(a);}
+    else td.append(document.createTextNode(name));
+    if(star)td.append(document.createTextNode(' *'));
+    if(group&&GROUP_TAG[group])td.append(el('span','tag '+group,GROUP_TAG[group]));
+    return td;
+  }
 
   fetch('data/rates.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
     data=d;
     if(d.terms.indexOf(state.sort)<0)state.sort=d.terms[Math.floor(d.terms.length/2)];
-    if(!d.pie){document.querySelector('#fProd [data-p=pie]').hidden=true;}
-    renderStamp();renderQuick();renderTable();initCalc();
+    renderStamp();renderTables();initCalc();
   }).catch(function(){
     $('stamp').textContent='利率数据加载失败';
     $('stale').hidden=false;$('stale').textContent='暂时无法加载利率数据，请稍后刷新页面。';
@@ -446,176 +475,110 @@
     var u=new Date(data.updated);
     // 按新西兰时间显示源站的更新时间
     var s=u.toLocaleString('zh-CN',{timeZone:'Pacific/Auckland',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-    $('stamp').textContent='数据更新于 '+s+'（新西兰时间）· 每日更新 · 共 '+data.banks.length+' 个产品';
+    $('stamp').textContent='定存数据更新于 '+s+'（新西兰时间）· 每日更新';
     var days=Math.floor((Date.now()-u.getTime())/864e5);
     if(days>=3){$('stale').hidden=false;$('stale').textContent='注意：利率数据已有 '+days+' 天没有更新，可能与银行当前利率不一致，请以银行官网为准。';}
   }
 
-  function best(term,banks){
-    var top=0,who=[];
-    (banks||data.banks).forEach(function(b){var r=b.rates[term];if(r==null)return;if(r>top){top=r;who=[b];}else if(r===top){who.push(b);}});
-    return {rate:top,banks:who};
-  }
-  function whoText(list){return list.length?list[0].name+(list.length>1?' 等 '+list.length+' 家':''):'';}
-
-  // 两行速览:普通定存一行,PIE 定存一行
-  function renderQuick(){
-    var q=$('quick');q.textContent='';
-    [['普通定存',data,''],['PIE 定存',data.pie,'按 PIR 计税，最高 28%']].forEach(function(row){
-      var d=row[1];if(!d)return;
-      var lab=el('div','qlabel',row[0]);if(row[2]){lab.append(el('small',null,row[2]));}
-      var grid=el('div','quick'),cards=[];
-      // 四张卡片:6 个月、12 个月、3 年、5 年(没有 5 年时用最长的期限)
-      var last=d.terms.indexOf(60)>=0?60:d.terms[d.terms.length-1];
-      [6,12,36,last].forEach(function(t){if(d.terms.indexOf(t)>=0)cards.push([termLabel(t)+'最高',t,best(t,d.banks)]);});
-      cards.forEach(function(c){
-        var k=el('div','q');
-        k.append(el('div','k',c[0]),el('div','v',pct(c[2].rate)),c[2].banks.length===1?bankEl(c[2].banks[0].name,'b'):el('div','b',whoText(c[2].banks)),el('div','t','存期 '+termLabel(c[1])));
-        grid.append(k);
-      });
-      q.append(lab,grid);
-    });
-    // 第三行:活期储蓄(各类型最高)
-    if(sav){
-      var lab=el('div','qlabel','活期储蓄');lab.append(el('small',null,'浮动利率，人工定期核对'));
-      var grid=el('div','quick');
-      [['call','随存随取最高'],['bonus','奖励账户最高'],['notice','通知存款最高']].forEach(function(x){
-        var top=sav.accounts.filter(function(a){return a.type===x[0];}).sort(function(a,b){return b.rate-a.rate;})[0];
-        if(!top)return;
-        var k=el('div','q');
-        k.append(el('div','k',x[1]),el('div','v',pct(top.rate)),bankEl(top.bank,'b'),el('div','t',top.product+(top.notice_days?' · 提前 '+top.notice_days+' 天':'')));
-        if(top.cond)k.append(el('div','t','条件：'+top.cond));
-        grid.append(k);
-      });
-      var pr=sav.revolut&&sav.revolut.promo;
-      if(pr&&Date.now()<new Date(pr.until+'T23:59:59+13:00').getTime()){
-        var k=el('div','q');k.append(el('div','k','新客优惠'),el('div','v',pct(pr.rate)),bankEl('Revolut','b'),el('div','t',pr.short));grid.append(k);
-      }
-      q.append(lab,grid);
-    }
-  }
-
-  function visibleTerms(){
-    return prod().terms.filter(function(t){return state.term==='all'||(state.term==='short'?t<=12:t>=18);});
-  }
-  function visibleBanks(){
-    var list=prod().banks.filter(function(b){return state.group==='all'||b.group===state.group;});
-    var s=state.sort;
-    return list.slice().sort(function(a,b){
-      if(s==='name')return a.name.localeCompare(b.name);
-      return (b.rates[s]||0)-(a.rates[s]||0)||a.name.localeCompare(b.name);
-    });
-  }
-
-  function renderTable(){
-    var isSav=state.prod==='sav'&&sav;
-    $('tdBlock').hidden=isSav;$('savBlock').hidden=!isSav;
-    $('fGroup').hidden=isSav;$('fTerm').hidden=isSav;$('fSav').hidden=!isSav;
-    if(isSav){
-      $('tblTitle').textContent='活期、奖励账户与通知存款年利率（%）';
-      $('tblLead').textContent='不想把钱锁死时的几种选择。利率为税前年利率，都是浮动利率，银行可以随时调整。';
-      return;
-    }
-    $('tblLead').textContent='点击某个期限的表头，可以按这个期限的利率从高到低排序。利率为税前年利率。';
-    var terms=visibleTerms(),banks=visibleBanks(),pie=state.prod==='pie';
-    $('tblTitle').textContent=pie?'各银行 PIE 定存年利率（%）':'各银行定存年利率（%）';
-    renderPieNote(pie);
-    if(state.sort!=='name'&&terms.indexOf(state.sort)<0){state.sort=terms.indexOf(12)>=0?12:terms[0];banks=visibleBanks();}
-    var thead=document.querySelector('#rates thead'),tbody=document.querySelector('#rates tbody');
+  // 一张紧凑的定存表:银行 / 评级 / 起存额 / 各期限。点表头排序,两张表共用排序和银行筛选
+  function fill(id,d){
+    var t=$(id),thead=t.querySelector('thead'),tbody=t.querySelector('tbody'),terms=d.terms,notes=[];
     thead.textContent='';tbody.textContent='';
-    var hr=el('tr'),h0=el('th','sortable'+(state.sort==='name'?' sorted':''),'银行'+(state.sort==='name'?' ▲':''));
-    h0.addEventListener('click',function(){state.sort='name';renderTable();});hr.append(h0);
-    terms.forEach(function(t){
-      var th=el('th','sortable'+(state.sort===t?' sorted':''),termLabel(t)+(state.sort===t?' ▼':''));
-      th.title='按 '+termLabel(t)+' 利率从高到低排序';
-      th.addEventListener('click',function(){state.sort=t;renderTable();});hr.append(th);
+    var s=state.sort;if(s!=='name'&&terms.indexOf(s)<0)s=terms.indexOf(12)>=0?12:terms[0];
+    var banks=d.banks.filter(function(b){return state.group==='all'||b.group===state.group;}).sort(function(a,b){
+      return s==='name'?a.name.localeCompare(b.name):((b.rates[s]||0)-(a.rates[s]||0)||a.name.localeCompare(b.name));
+    });
+    var hr=el('tr'),h0=el('th','sortable'+(s==='name'?' sorted':''),'银行'+(s==='name'?' ▲':''));
+    h0.addEventListener('click',function(){state.sort='name';renderTables();});
+    hr.append(h0,el('th',null,'评级'),el('th','min','起存额'));
+    terms.forEach(function(m){
+      var th=el('th','sortable'+(s===m?' sorted':''),termLabel(m)+(s===m?' ▼':''));
+      th.title='按 '+termLabel(m)+' 利率从高到低排序';
+      th.addEventListener('click',function(){state.sort=m;renderTables();});hr.append(th);
     });
     thead.append(hr);
-    var tops={};terms.forEach(function(t){tops[t]=best(t,banks).rate;});
+    var tops={};terms.forEach(function(m){tops[m]=Math.max.apply(null,banks.map(function(b){return b.rates[m]||0;}));});
     banks.forEach(function(b){
-      var tr=el('tr'),td=el('td');
-      td.append(bankEl(b.name,'bn'));
-      var meta=el('div','bm');
-      if(GROUP_TAG[b.group])meta.append(el('span','tag '+b.group,GROUP_TAG[b.group]));
-      meta.append(document.createTextNode((b.rating?'评级 '+b.rating+' · ':'')+(b.min_deposit?'起存 '+money(b.min_deposit):'')));
-      td.append(meta);
-      if(b.note)td.append(el('div','bm',b.note));
-      tr.append(td);
-      terms.forEach(function(t){
-        var r=b.rates[t];
-        tr.append(r==null?el('td','none','—'):el('td','rate'+(r===tops[t]?' top':''),r.toFixed(2)));
+      var tr=el('tr');
+      if(b.note&&notes.indexOf(b.note)<0)notes.push(b.note);
+      tr.append(bankCell(b.name,b.group,!!b.note),el('td','m',b.rating||'—'),el('td','m min',b.min_deposit?money(b.min_deposit):'—'));
+      terms.forEach(function(m){
+        var r=b.rates[m];
+        tr.append(r==null?el('td','none','—'):el('td','rate'+(r===tops[m]?' top':''),r.toFixed(2)));
       });
       tbody.append(tr);
     });
-    if(!banks.length){var e=el('tr'),c=el('td','none','这个分类下没有银行提供'+(pie?' PIE 定存':'定存'));c.colSpan=terms.length+1;c.style.textAlign='center';c.style.padding='22px';e.append(c);tbody.append(e);}
+    if(!banks.length){var e=el('tr'),c=el('td','none','这个分类下没有银行提供');c.colSpan=terms.length+3;c.style.textAlign='center';c.style.height='54px';e.append(c);tbody.append(e);}
+    return notes;
   }
-  function renderPieNote(pie){
-    var n=$('pieNote');n.hidden=!pie;if(!pie)return;n.textContent='';
-    n.append(el('b',null,'PIE 定存'),document.createTextNode('按 PIR 税率计税（10.5% / 17.5% / 28%），不走 RWT。目前有 '+data.pie.banks.length+' 家银行提供。'));
-    if(data.pie.updated.slice(0,10)!==data.updated.slice(0,10))n.append(document.createTextNode(' PIE 数据更新于 '+data.pie.updated.slice(0,10)+'。'));
+  function renderTables(){
+    var notes=fill('tTd',data);
+    $('fnTd').textContent=notes.length?' · * '+notes.join('；'):'';
+    $('pieBlock').hidden=!data.pie;
+    if(data.pie){
+      fill('tPie',data.pie);
+      $('pieSub').textContent='各银行挂牌年利率（%，税前）· 按 PIR 计税，最高 28%'+(data.pie.updated.slice(0,10)!==data.updated.slice(0,10)?' · 数据更新于 '+data.pie.updated.slice(0,10):'');
+    }
   }
-
-  function bindChips(id,attr,key){
-    $(id).addEventListener('click',function(e){
-      var b=e.target.closest('.chipbtn');if(!b)return;
-      state[key]=b.getAttribute(attr);
-      [].forEach.call($(id).querySelectorAll('.chipbtn'),function(x){x.classList.toggle('on',x===b);});
-      renderTable();
-    });
-  }
-  bindChips('fProd','data-p','prod');bindChips('fGroup','data-g','group');bindChips('fTerm','data-t','term');
+  $('fGroup').addEventListener('click',function(e){
+    var b=e.target.closest('.chipbtn');if(!b)return;
+    state.group=b.getAttribute('data-g');
+    [].forEach.call($('fGroup').querySelectorAll('.chipbtn'),function(x){x.classList.toggle('on',x===b);});
+    renderTables();
+  });
 
   // ---- 活期储蓄(data/savings.json,人工核对维护;加载失败不影响定存) ----
-  var savType='all',TYPE={call:'随存随取',bonus:'奖励账户',notice:'通知存款'};
   fetch('data/savings.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
-    sav=d;$('savChip').hidden=false;
-    $('savStamp').textContent='核对于 '+d.verified+' · 来自各银行官网 · 人工定期核对，非每日更新';
+    sav=d;$('savBlock').hidden=false;
+    $('savStamp').textContent='年利率（%，税前）· 人工到各银行官网核对于 '+d.verified+'，不是每日更新';
     var days=Math.floor((Date.now()-new Date(d.verified+'T12:00:00+13:00').getTime())/864e5);
     if(days>=45){$('savStale').hidden=false;$('savStale').textContent='注意：活期利率已有 '+days+' 天没有核对，可能已经变化，请以银行官网为准。';}
-    renderSav();renderRevolut();if(data)renderQuick();
+    var by=function(t){return d.accounts.filter(function(a){return a.type===t;});};
+    fillSav('sCall',by('call'));
+    fillSav('sBonus',by('bonus'));
+    fillSav('sNotice',by('notice'),function(a){return a.notice_days?a.notice_days+' 天':'';});
+    renderRevolut();
   }).catch(function(){});
-  function renderSav(){
-    var tb=document.querySelector('#sav tbody');tb.textContent='';
-    sav.accounts.filter(function(a){return savType==='all'||a.type===savType;}).sort(function(a,b){return b.rate-a.rate||a.bank.localeCompare(b.bank);}).forEach(function(a){
-      var tr=el('tr'),td=el('td');
-      td.append(bankEl(a.bank,'bn'),el('div','bm',a.product));
-      var m=el('div','bm');m.append(el('span','tag '+a.type,TYPE[a.type]));td.append(m);
-      var r=el('td','r',pct(a.rate));
-      if(a.type==='bonus'&&a.base!=null)r.append(el('small',null,'基础 '+pct(a.base)));
-      if(a.type==='notice'&&a.notice_days)r.append(el('small',null,'提前 '+a.notice_days+' 天'));
-      if(a.rate_note)r.append(el('small',null,a.rate_note));
-      // 说明在电脑上是第三列,手机上放到账户名下面
-      var c=el('td','c'),cm=el('div','cmob');
-      [c,cm].forEach(function(box){
-        box.append(document.createTextNode(a.note||''));
-        if(a.source){if(a.note)box.append(document.createTextNode(' '));var l=el('a',null,'官网 ↗');l.href=a.source;l.target='_blank';l.rel='noopener';box.append(l);}
-      });
-      td.append(cm);
-      tr.append(td,r,c);tb.append(tr);
+  function fillSav(id,list,extra){
+    var tb=$(id).querySelector('tbody');tb.textContent='';
+    list.sort(function(a,b){return b.rate-a.rate||a.bank.localeCompare(b.bank);});
+    list.forEach(function(a,i){
+      var tr=el('tr',i===0?'best':null),p=el('td','p'),r=el('td','r'),ex=extra?extra(a):'';
+      // 账户名里括号里的补充说明省掉,保持一行;按余额分档的在账户名后注明是哪一档
+      var name=a.product.replace(/（.*）$/,'')+(a.rate_note?' · '+a.rate_note:'');
+      if(a.source){var l=el('a',null,name);l.href=a.source;l.target='_blank';l.rel='noopener';l.title='打开银行官网的利率页（新窗口）';l.addEventListener('click',function(e){e.stopPropagation();});p.append(l);}
+      else p.textContent=name;
+      if(ex)r.append(el('small',null,ex));
+      r.append(document.createTextNode(a.rate.toFixed(2)));
+      tr.append(bankCell(a.bank),p,r);tb.append(tr);
+      if(a.cond){tr.className+=' has-cond';var c=el('tr','cond'),cd=el('td',null,(a.base!=null?'基础 '+a.base.toFixed(2)+'% · ':'')+'条件：'+a.cond);cd.colSpan=3;c.append(cd);tb.append(c);}
+      // 完整说明收在下面一行,点这一行展开
+      if(a.note){
+        var m=el('tr','more'),md=el('td',null,a.note);md.colSpan=3;m.append(md);m.hidden=true;tb.append(m);
+        tr.className+=' tog';tr.title='点一下看条件说明';
+        tr.addEventListener('click',function(){m.hidden=!m.hidden;tr.classList.toggle('open',!m.hidden);});
+      }
     });
   }
-  $('fSav').addEventListener('click',function(e){
-    var b=e.target.closest('.chipbtn');if(!b)return;savType=b.getAttribute('data-s');
-    [].forEach.call($('fSav').querySelectorAll('.chipbtn'),function(x){x.classList.toggle('on',x===b);});
-    renderSav();
-  });
   function renderRevolut(){
     var rv=sav.revolut;if(!rv)return;
     $('revo').hidden=false;
-    var tb=document.querySelector('#revoTbl tbody');tb.textContent='';
+    var tb=$('sRevo').querySelector('tbody'),fn=[];tb.textContent='';
     var free=rv.plans.filter(function(p){return !p.fee;})[0];
     rv.plans.forEach(function(p){
       var tr=el('tr'),be='—';
-      if(p.fee&&free){be=p.rate>free.rate?'约 '+money(Math.ceil(p.fee*12/((p.rate-free.rate)/100)/100)*100)+' 以上':'只为利息的话不划算';}
-      var name=el('td');name.append(el('div','bn',p.plan));
-      var rate=el('td','rate',pct(p.rate));if(p.note){rate.append(el('div','bm',p.note));}
-      tr.append(name,el('td',null,p.fee?'$'+p.fee.toFixed(2):'免费'),rate,el('td',null,be));tb.append(tr);
+      // 付费档:利息要多出月费才划算,只算「利息减月费」
+      if(p.fee&&free){be=p.rate>free.rate?money(Math.ceil(p.fee*12/((p.rate-free.rate)/100)/100)*100)+' 以上':'不划算';}
+      tr.append(el('td','b',p.plan+(p.note?' *':'')),el('td','p',p.fee?'$'+p.fee.toFixed(2):'免费'),el('td','r',p.rate.toFixed(2)),el('td','p r',be));
+      tr.lastChild.style.fontWeight='500';tb.append(tr);
+      if(p.note)fn.push('* '+p.plan+'：'+p.note+'。');
     });
+    $('sRevoFn').textContent=fn.join(' ')+'「存多少才划算」只比利息和月费，没算会员的其他权益。';
     var pr=rv.promo;
     if(pr&&Date.now()<new Date(pr.until+'T23:59:59+13:00').getTime()){
       var box=$('revoPromo');box.hidden=false;box.textContent='';
-      box.append(el('b',null,'Revolut 新客优惠：'+pct(pr.rate)),document.createTextNode('　'+pr.text+' '));
-      var l=el('a',null,'条款 ↗');l.href=pr.source;l.target='_blank';l.rel='noopener';l.style.color='var(--brand)';box.append(l);
+      box.append(el('b',null,'新客优惠 '+pct(pr.rate)+'：'),document.createTextNode(pr.text+' '));
+      var l=el('a',null,'条款 ↗');l.href=pr.source;l.target='_blank';l.rel='noopener';box.append(l);
     }
   }
 

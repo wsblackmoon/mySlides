@@ -57,16 +57,16 @@ assets/                 # 微信二维码等公共图
 
 ## 新西兰存款利率(`nz-rates/`)
 
-主页导航里的独立页面:各银行定存利率总表(普通定存 / PIE 定存切换,排序/筛选)、最高利率速览、税后收益计算器(自动比较普通定存 / PIE / 拆开存)、中文说明。银行名统一显示英文。页面用 JS 读取 `nz-rates/data/rates.json` 渲染。
+主页导航里的独立页面,从上到下:利率清单(和 PDF 清单同一种紧凑表格,三块直接排开不用切换:普通定存、PIE 定存、活期储蓄三栏小表;点表头排序,银行分组筛选对两张定存表同时生效)、税后收益计算器(自动比较普通定存 / PIE / 拆开存)、四张说明卡。页面和 `pdf.html` 的表格、说明内容是对应的两份(网页用 `fill` / `fillSav`,带深色模式和官网链接;PDF 是固定 A4 版面),改列或改说明文字时两边一起改。银行名统一显示英文。页面用 JS 读取 `nz-rates/data/rates.json` 渲染。
 
 - 数据:`python3 tools/nz-rates-scrape.py` 从 termdepositrates.co.nz 的普通定存总表和 PIE 表采集(一天一次,只取利率/评级/起存额这些事实数据),写入 `rates.json`(PIE 在 `pie` 字段;PIE 表采集失败时沿用上一份并打印警告,不影响主表),并往 `history.jsonl` 追加当天快照(留给以后做走势图)。`--check` 只校验不写文件。
 - **每日自动更新**:`.github/workflows/nz-rates.yml` 每天 UTC 02:30 跑一次采集,数据有变化就由 `github-actions[bot]` 提交到 main。所以 **main 上会有机器人的提交:本地推送前先 `git pull --rebase origin main`**。也可以在 GitHub Actions 页面手动点 Run workflow,或 `gh workflow run nz-rates`。
 - 校验不过(银行数太少、利率离谱、单日大面积跳变)时脚本报错退出、不动文件,页面继续显示上一份数据;数据超过 3 天没更新,页面会自动提示。
 - 新增银行:需要归入「四大行」或「中资」时,在脚本的 `GROUPS` 里补一行,否则归入 `other`。
-- **活期储蓄**(利率总表里「产品」的第三个选项;随存随取 / 奖励账户 / 通知存款 / Revolut 档位):数据在 `nz-rates/data/savings.json`,**人工维护,不是每日采集**。每条利率都要在该银行**官网**核实并带上 `source` 链接;奖励账户另有一句简短条件 `cond`(显示在速览卡片上);核对一轮后把 `verified` 改成当天日期(超过 45 天页面会提示)。Revolut 的新客优惠有 `until` 日期,过期后页面自动隐藏。
+- **活期储蓄**(清单的第三块;随存随取 / 奖励账户 / 通知存款 / Revolut 档位;`note` 是点一行才展开的完整说明):数据在 `nz-rates/data/savings.json`,**人工维护,不是每日采集**。每条利率都要在该银行**官网**核实并带上 `source` 链接;奖励账户另有一句简短条件 `cond`(直接显示在该行下面);核对一轮后把 `verified` 改成当天日期(超过 45 天页面会提示)。Revolut 的新客优惠有 `until` 日期,过期后页面自动隐藏。
   - **不要用 interest.co.nz**:它的使用条款明确禁止自动采集、系统性复制和 AI 平台采集。其他聚合站也不作为利率来源。
   - 读官网的门路:Heartland、TSB、SBS、Westpac 用 curl 就能读;Kiwibank 有公开数据接口 `rates.kiwibank.co.nz/api/v1/rates`;Co-operative Bank 读 `/api/content/content/website/rates`;ANZ、ASB、BNZ、Rabobank、Revolut 要用浏览器打开;Bank of India 官网有验证页,读不到,目前没收录。
-- **PDF 清单**(`nz-rates/pdf.html`,利率总表筛选栏里的「下载 PDF 清单」):三张 A4 横向版面(普通定存总表;PIE 定存 + 税务/保障说明;活期储蓄 + 联系方式),读 `rates.json` 和 `savings.json`,所以定存跟着每日数据自动更新,活期跟着人工核对更新(`savings.json` 读不到时自动只出前两页)。
+- **PDF 清单**(`nz-rates/pdf.html`,页面顶部的「下载 PDF 清单」):三张 A4 横向版面(普通定存总表;PIE 定存 + 税务/保障说明;活期储蓄 + 联系方式),读 `rates.json` 和 `savings.json`,所以定存跟着每日数据自动更新,活期跟着人工核对更新(`savings.json` 读不到时自动只出前两页)。
 - **举例 PDF**(`nz-rates/example.html`,计算器说明里有入口):三个虚构人物各占一页,最后一页汇总 + 联系方式,数字全部按当天利率算。人物在脚本开头的 `PEOPLE` 里(年薪 `sal`、存款 `P`、开场白 `say`):小李(35 岁上班族,年薪 9 万,存 20 万,工资卡在 ASB)、王阿姨(65 岁退休,领养老金,存 50 万;她的 `sal` 是 NZ Super 单身独居的全年税前金额,每年 4 月 1 日调整后按 Work and Income 公布的数字改)、赵总(50 岁财务自由,没有工资,存 200 万)。每页是「人物卡 + 几种存法到手多少的横条 + 结论 + 税怎么算 + 要知道的几点」,各人的存法和文字在 `storyLi` / `storyWang` / `storyZhao` 里。**结论是算出来的不是写死的**:利率变了,「最划算的存法」会跟着变(差距不到 1% 不换存法,见 `clearlyBetter`),改文案时两种结果的分支都要顾到。头像是手画的 SVG,在 `nz-rates/people/`(`li.svg` / `wang.svg` / `zhao.svg`)。`skip()`(不参与举例的银行:中资银行整组 + `SKIP` 里的 Bank of India、Bank of Baroda,和主页计算器的 `calcOk` 保持一致,总表里仍然列出)和 `CAP`(存款保障每家 10 万)可以改。
 - 两份 PDF 页面共用 `nz-rates/sheet.css`(版面)和 `nz-rates/sheet.js`(预览缩放、页码、读利率、税率 `BRACKETS` / `pirOf`、下载和打印)。「下载 PDF」在浏览器里用 html2canvas + jsPDF(点击时才从 cdnjs 加载)把每张版面各渲染成一页;「打印」走浏览器打印(有 `@page` 横向样式)。版面是固定 1123×794px,加行加字后要确认没溢出(页脚被挤出就是溢出了)。税率表、存款保障等说明和 `index.html` 里的是几份,税率档位变了要一起改。联系方式是邮箱和 `assets/wechat-qr.png`(用 CSS 裁掉头像昵称只露二维码,换图后要重新对位置)。
 - 内容边界:**只采数字**,说明文字自己写,不搬原站文案;银行 logo 用各银行官网自己的站点图标(存在 `nz-rates/logos/`),不从聚合站拿;页脚保留数据来源链接和「不构成投资建议」声明。
