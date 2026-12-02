@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>举例：三个人存定期，怎么存利息更多？（PDF 版）| 吴斯 Aaron Wu</title>
+<title>举例：上班、退休、财务自由，定期怎么存利息更多？（PDF 版）| 吴斯 Aaron Wu</title>
 <meta name="description" content="上班的小李、退休的王阿姨、财务自由的赵总，三个人在新西兰存 12 个月定期：各扣多少税、到手多少、普通定存和 PIE 定存哪个更划算。数字按当天利率计算，可一键下载成 PDF。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='17' font-family='Georgia,serif' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="sheet.css">
@@ -175,7 +175,7 @@
       +'<div class="r">在线计算器可以换金额、期限和税率：<b>wsblackmoon.github.io/mySlides/nz-rates</b><br>微信：<b>wsblackmoon</b>（添加请说明来意）　·　<span class="pn"></span></div></div></section>';
     $('stage').insertBefore(f,$('fSum'));
   });
-  S.init({title:'存定期怎么存利息更多：三个人的例子',file:'新西兰存定期怎么存利息更多-三个例子'});
+  S.init({title:'存定期怎么存利息更多：上班、退休、财务自由三个例子',file:'新西兰存定期怎么存利息更多-三个例子'});
 
   // amt 这么多钱能存的产品,按 12 个月利率从高到低
   function elig(banks,amt){return banks.filter(function(b){return b.rates[T]!=null&&!b.note&&!skip(b)&&(!b.min_deposit||amt>=b.min_deposit);})
