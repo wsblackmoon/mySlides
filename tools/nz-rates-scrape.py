@@ -151,7 +151,7 @@ def scrape_pie(prev, ratings):
         errs = validate(terms, banks, old, min_banks=3, min_terms=3)
         if errs:
             raise ValueError("; ".join(errs))
-        return {"source": SOURCE_PIE, "updated": updated.isoformat(timespec="minutes"), "terms": terms, "banks": banks}
+        return {"updated": updated.isoformat(timespec="minutes"), "terms": terms, "banks": banks}
     except Exception as e:  # noqa: BLE001 - PIE 是附加数据,任何失败都不该拖住主表
         print(f"::warning::PIE 利率采集失败,沿用上一份数据: {e}", file=sys.stderr)
         return old
@@ -167,7 +167,6 @@ def main():
         sys.exit(1)
     pie = scrape_pie(prev, {b["name"]: b["rating"] for b in banks})
     data = {
-        "source": SOURCE,
         "updated": updated.isoformat(timespec="minutes"),
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "terms": terms,
