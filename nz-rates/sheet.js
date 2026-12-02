@@ -27,7 +27,7 @@ window.Sheet=(function(){
 
   // 屏幕预览:按窗口宽度等比缩小
   S.fit=function(){
-    var s=Math.min(1,(document.documentElement.clientWidth-24)/W);
+    var s=Math.min(1,(document.documentElement.clientWidth-(document.documentElement.className==='embed'?12:24))/W);
     document.querySelectorAll('.frame').forEach(function(f){
       f.style.width=(W*s)+'px';f.style.height=(H*s)+'px';
       f.firstElementChild.style.transform=s<1?'scale('+s+')':'none';

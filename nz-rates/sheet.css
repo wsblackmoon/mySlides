@@ -82,3 +82,9 @@ table.t.roomy td{height:40px}
 }
 
 a.btn{text-decoration:none;display:inline-block}
+
+/* 嵌在利率页「举例」标签里(example.html?embed=1):只留版面,工具条和提示由外面的页面负责 */
+html.embed body{background:transparent}
+html.embed body>.bar,html.embed body>.tip{display:none!important}
+html.embed .stage{padding:4px 0 6px}
+html.embed .frame{box-shadow:0 1px 4px rgba(16,24,40,.10),0 6px 20px rgba(16,24,40,.08)}

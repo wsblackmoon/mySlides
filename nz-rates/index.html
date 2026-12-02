@@ -67,12 +67,23 @@
   .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px color-mix(in srgb,#22c55e 25%,transparent);flex:none;position:relative;top:-1px}
   .stale{margin-top:14px;padding:11px 15px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:14px;font-weight:600;border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
 
-  /* 头部的跳转按钮 */
-  .jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-  .jump a{border:1px solid var(--line);background:var(--bg-card);color:var(--fg-soft);border-radius:999px;padding:7px 15px;font-size:13.5px;font-weight:600}
-  .jump a:hover{border-color:var(--brand);color:var(--brand)}
-  .jump a.pdf{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
-  .jump a.pdf:hover{background:var(--brand);color:#fff}
+  /* 标签栏:利率清单 / 计算器 / 说明 / 举例,点击切换;最右是直接下载 PDF */
+  .hero{padding-bottom:22px}
+  .tabs{position:sticky;top:62px;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+  .tabs-in{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
+  .tab{border:0;background:none;font-family:inherit;cursor:pointer;padding:13px 12px 11px;font-size:14.5px;font-weight:600;color:var(--fg-soft);border-bottom:2.5px solid transparent;margin-bottom:-1px}
+  .tab:first-child{padding-left:0}
+  .tab:hover{color:var(--fg)}
+  .tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+  .dl{margin-left:auto;border:1px solid var(--brand);background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:6px 15px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .dl:hover{background:var(--brand);color:#fff}
+  .dl:disabled,#dlEx:disabled{opacity:.65;cursor:default}
+  .dlmsg{margin-top:12px;font-size:13.5px;color:var(--warn)}
+  .dlmsg a{text-decoration:underline}
+  .pane{padding-top:28px}
+  #exFrame{display:block;width:100%;border:0;min-height:420px}
+  @media(max-width:899px){.tabs .tl{display:none}.tabs-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tab{white-space:nowrap}}
+  @media(max-width:759px){.tab{padding:12px 9px 10px;font-size:14px}.dl{padding:5px 12px;font-size:13px}}
 
   /* 筛选 */
   .fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -110,7 +121,6 @@
   .legend b{color:var(--good)}
 
   /* 紧凑清单(和 PDF 清单同一种表格):一家银行一行 */
-  #table{padding-top:26px}
   .sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:38px 0 10px;padding-bottom:8px;border-bottom:2px solid var(--fg)}
   .sh:first-child{margin-top:0}
   .sh h2{margin:0;font-size:20px}
@@ -266,16 +276,19 @@
     <div class="stamp"><span class="dot"></span><span id="stamp">正在加载最新利率…</span></div>
     <div class="stale" id="stale" hidden></div>
     <noscript><div class="stale">这个页面需要开启 JavaScript 才能显示利率表。</div></noscript>
-    <div class="jump">
-      <a href="#calc">计算器：怎么存税后利息最多</a>
-      <a href="#guide">扣税和存款保障说明</a>
-      <a href="example.html">举例：上班、退休、财务自由怎么存</a>
-      <a class="pdf" href="pdf.html" title="A4 版利率清单，可下载成 PDF 转发">下载 PDF 清单</a>
-    </div>
   </div>
 </section>
 
-<section id="table">
+<div class="tabs" id="tabs"><div class="wrap tabs-in" role="tablist">
+  <button type="button" class="tab on" data-tab="table" role="tab">利率清单</button>
+  <button type="button" class="tab" data-tab="calc" role="tab">计算器<span class="tl">：怎么存税后利息最多</span></button>
+  <button type="button" class="tab" data-tab="guide" role="tab"><span class="tl">扣税和存款保障</span>说明</button>
+  <button type="button" class="tab" data-tab="example" role="tab">举例<span class="tl">：上班、退休、财务自由怎么存</span></button>
+  <button type="button" class="dl" id="dlPdf" title="A4 版利率清单，生成 PDF 后直接下载">下载 PDF<span class="tl"> 清单</span></button>
+</div></div>
+<div class="dlmsg wrap" id="dlMsg" hidden></div>
+
+<section id="table" class="pane">
   <div class="wrap">
     <div class="sh"><h2>普通定存</h2><span class="sub">各银行挂牌年利率（%，税前）· 点表头可按该期限排序</span>
       <div class="fgroup" id="fGroup">
@@ -318,11 +331,11 @@
   </div>
 </section>
 
-<section id="calc" class="soft">
+<section id="calc" class="pane" hidden>
   <div class="wrap">
     <span class="eyebrow">计算器</span>
     <h2>这笔钱怎么存，税后利息最多？</h2>
-    <p class="lead">输入金额、存期和其他收入，自动把税算进去，比较三种存法：全部普通定存、全部 PIE 定存、两种拆开存。结果是估算，实际以银行和 IRD 为准。<br>想直接看算好的例子：<a href="example.html" style="color:var(--brand);font-weight:600">上班的小李、退休的王阿姨、财务自由的赵总，各自怎么存利息更多（可下载 PDF）</a></p>
+    <p class="lead">输入金额、存期和其他收入，自动把税算进去，比较三种存法：全部普通定存、全部 PIE 定存、两种拆开存。结果是估算，实际以银行和 IRD 为准。<br>想直接看算好的例子：<a href="#example" style="color:var(--brand);font-weight:600">上班的小李、退休的王阿姨、财务自由的赵总，各自怎么存利息更多</a></p>
     <div class="calc">
       <div class="panel">
         <div class="field"><label for="cAmtSel">存款金额（纽币）</label>
@@ -355,7 +368,7 @@
         <div class="summary" id="cSummary"></div>
         <div class="opts" id="cOpts"></div>
         <div class="how" id="cHow" hidden></div>
-        <div class="legend">色条长度 = 税前利息，深色部分 = 扣完税到手的。三种存法按税后利息从高到低排。每种存法都取当前利率最高、金额够起存额的银行；计算器不含中资银行和印度的银行，它们的利率见上面的清单。PIR 看最近两个纳税年度，这里假设那两年的收入和现在一样；刚从普通定存转进 PIE 的头一两年，PIR 可能更高。存期超过 1 年按每年计一次税。这里只比利息，没有考虑存款保障每家机构 10 万的上限。</div>
+        <div class="legend">色条长度 = 税前利息，深色部分 = 扣完税到手的。三种存法按税后利息从高到低排。每种存法都取当前利率最高、金额够起存额的银行；计算器不含中资银行和印度的银行，它们的利率见「利率清单」。PIR 看最近两个纳税年度，这里假设那两年的收入和现在一样；刚从普通定存转进 PIE 的头一两年，PIR 可能更高。存期超过 1 年按每年计一次税。这里只比利息，没有考虑存款保障每家机构 10 万的上限。</div>
         <details class="more"><summary>看每家银行整笔存的税后利息</summary>
         <div class="res-h"><h3 id="cResTitle"></h3>
           <div class="chips" id="cTab"><button type="button" class="chipbtn on" data-p="td">普通定存</button><button type="button" class="chipbtn" data-p="pie">PIE 定存</button></div></div>
@@ -367,7 +380,7 @@
   </div>
 </section>
 
-<section id="guide">
+<section id="guide" class="pane" hidden>
   <div class="wrap">
     <div class="sh"><h2>说明</h2><span class="sub">扣税、PIE、存款保障和几种存款的区别</span></div>
     <div class="notes">
@@ -376,7 +389,7 @@
         <table class="mini"><tr><th>全年应税总收入</th><th>RWT 税率</th></tr>
           <tr><td>$15,600 及以下</td><td>10.5%</td></tr><tr><td>$15,601 – $53,500</td><td>17.5%</td></tr><tr><td>$53,501 – $78,100</td><td>30%</td></tr><tr><td>$78,101 – $180,000</td><td>33%</td></tr><tr><td>$180,001 及以上</td><td>39%</td></tr></table>
         <p>没有向银行提供 IRD 号时按 <b>45%</b> 扣；税率选低了，年底要补税。</p>
-        <p>RWT 只是预扣。利息算进全年收入，叠在工资、养老金等其他收入上面，由 IRD 年终按累进税率分段结算；上面的计算器就按这个口径算。</p>
+        <p>RWT 只是预扣。利息算进全年收入，叠在工资、养老金等其他收入上面，由 IRD 年终按累进税率分段结算；计算器就按这个口径算。</p>
         <p>非新西兰税务居民适用另一套规则。来源：<a href="https://www.ird.govt.nz/income-tax/withholding-taxes/resident-withholding-tax-rwt/using-the-right-rwt-tax-rate" target="_blank" rel="noopener">新西兰税务局（IRD）</a>。</p></div>
       <div class="note"><h3>PIE 定存是什么</h3>
         <p>部分银行另外提供 PIE 形式的定存。收益不按 RWT 扣税，而是整笔按你的 <b>PIR 税率</b>，最高 <b>28%</b>：</p>
@@ -395,6 +408,13 @@
     <div class="disc">
       <p style="margin:0"><b>免责声明：</b>本页只提供事实信息，按利率高低排列，不构成任何投资或理财建议，也没有考虑你的个人财务状况。存款前请到银行官网或向银行确认最新利率和完整条款。</p>
     </div>
+  </div>
+</section>
+<section id="example" class="pane" hidden>
+  <div class="wrap">
+    <div class="sh"><h2>举例</h2><span class="sub">上班的小李、退休的王阿姨、财务自由的赵总，各自怎么存利息更多 · 数字按当天利率计算</span>
+      <div class="fgroup"><button type="button" class="chipbtn" id="dlEx">下载举例 PDF</button></div></div>
+    <iframe id="exFrame" title="举例：上班、退休、财务自由怎么存" scrolling="no"></iframe>
   </div>
 </section>
 </main>
@@ -588,6 +608,73 @@
       var l=el('a',null,'条款 ↗');l.href=pr.source;l.target='_blank';l.rel='noopener';box.append(l);
     }
   }
+
+  // ---- 标签切换:地址里的 #calc / #guide / #example 也能直接打开对应的标签 ----
+  var TABS=['table','calc','guide','example'];
+  function showTab(name,jump){
+    if(TABS.indexOf(name)<0)name='table';
+    TABS.forEach(function(t){$(t).hidden=t!==name;});
+    [].forEach.call(document.querySelectorAll('#tabs .tab'),function(b){var on=b.getAttribute('data-tab')===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+    if(name==='example'&&!$('exFrame').src)loadExample();
+    // 已经滚过标签栏时,切换后回到标签栏下面,从头看新内容
+    var top=$('tabs').getBoundingClientRect().top+window.scrollY-62;
+    if(jump&&window.scrollY>top)window.scrollTo(0,top);
+  }
+  $('tabs').addEventListener('click',function(e){
+    var b=e.target.closest('.tab');if(!b)return;
+    var name=b.getAttribute('data-tab');
+    try{history.replaceState(null,'',name==='table'?location.pathname+location.search:'#'+name);}catch(err){}
+    showTab(name,true);
+  });
+  window.addEventListener('hashchange',function(){showTab(location.hash.slice(1),true);});
+  if(location.hash)showTab(location.hash.slice(1),false);
+  // 举例:把举例页嵌进来(第一次点到这个标签才加载),高度跟着内容走
+  function loadExample(){
+    var fr=$('exFrame');
+    fr.addEventListener('load',function(){
+      var doc=fr.contentDocument;if(!doc)return;
+      var fit=function(){fr.style.height=doc.documentElement.scrollHeight+'px';};
+      fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(doc.body);else setInterval(fit,800);
+    });
+    fr.src='example.html?embed=1';
+  }
+
+  // ---- 直接下载 PDF:在看不见的框架里打开 PDF 版面,等数据读完后替用户点它的「下载 PDF」 ----
+  function pdfFail(url){
+    var m=$('dlMsg');m.hidden=false;m.textContent='PDF 没能直接生成，';
+    var a=el('a',null,'打开 PDF 页面再下载');a.href=url;m.append(a,document.createTextNode('。'));
+  }
+  function pdfFrom(fr,btn,url,own){
+    var t0=Date.now(),clicked=false;
+    var html=btn.innerHTML;btn.disabled=true;btn.textContent='正在生成…';$('dlMsg').hidden=true;
+    var done=function(ok){clearInterval(tm);btn.disabled=false;btn.innerHTML=html;if(own)setTimeout(function(){fr.remove();},1500);if(!ok)pdfFail(url);};
+    var tm=setInterval(function(){
+      var doc=null;try{doc=fr.contentDocument;}catch(err){}
+      var b=doc&&doc.getElementById('btnPdf');
+      if(Date.now()-t0>60000)return done(false);
+      if(!b)return;
+      if(!clicked){
+        // 清单的活期那一页是另外读的,等它有结果了再点
+        if(b.disabled||(doc.getElementById('f3')&&!doc.documentElement.getAttribute('data-sav')))return;
+        clicked=true;b.click();return;
+      }
+      if(!b.disabled)done(doc.getElementById('tip').className.indexOf('warn')<0);
+    },250);
+  }
+  function directPdf(btn,url){
+    // 微信里存不了文件,直接去 PDF 页面看提示
+    if(/MicroMessenger/i.test(navigator.userAgent)){location.href=url;return;}
+    var fr=document.createElement('iframe');
+    fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;
+    fr.style.cssText='position:fixed;left:-20000px;top:0;width:1200px;height:900px;border:0';
+    fr.src=url;document.body.append(fr);
+    pdfFrom(fr,btn,url,true);
+  }
+  $('dlPdf').addEventListener('click',function(){directPdf($('dlPdf'),'pdf.html');});
+  $('dlEx').addEventListener('click',function(){
+    if(/MicroMessenger/i.test(navigator.userAgent)){location.href='example.html';return;}
+    pdfFrom($('exFrame'),$('dlEx'),'example.html',false);
+  });
 
   // ---- 计算器 ----
   // 输入金额、存期、其他收入,自动比较三种存法:全部普通定存 / 全部 PIE 定存 / 拆开存

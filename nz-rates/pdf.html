@@ -193,7 +193,7 @@ table.s tr.best td.r{color:var(--good)}
     var v=new Date(sv.verified+'T12:00:00+13:00');
     $('savUpd').textContent='人工核对于 '+v.toLocaleDateString('zh-CN',{timeZone:'Pacific/Auckland',year:'numeric',month:'long',day:'numeric'});
     $('f3').hidden=false;S.refresh();
-  }).catch(function(){});
+  }).catch(function(){}).then(function(){document.documentElement.setAttribute('data-sav','1');});
 })();
 </script>
 </body>
