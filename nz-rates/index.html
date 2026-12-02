@@ -368,7 +368,7 @@
         <div class="summary" id="cSummary"></div>
         <div class="opts" id="cOpts"></div>
         <div class="how" id="cHow" hidden></div>
-        <div class="legend">色条长度 = 税前利息，深色部分 = 扣完税到手的。三种存法按税后利息从高到低排。每种存法都取当前利率最高、金额够起存额的银行；计算器不含中资银行和印度的银行，它们的利率见「利率清单」。PIR 看最近两个纳税年度，这里假设那两年的收入和现在一样；刚从普通定存转进 PIE 的头一两年，PIR 可能更高。存期超过 1 年按每年计一次税。这里只比利息，没有考虑存款保障每家机构 10 万的上限。</div>
+        <div class="legend">色条长度 = 税前利息，深色部分 = 扣完税到手的。三种存法按税后利息从高到低排。每种存法都取当前利率最高、金额够起存额的银行，清单里的银行都参与比较。PIR 看最近两个纳税年度，这里假设那两年的收入和现在一样；刚从普通定存转进 PIE 的头一两年，PIR 可能更高。存期超过 1 年按每年计一次税。这里只比利息，没有考虑存款保障每家机构 10 万的上限。</div>
         <details class="more"><summary>看每家银行整笔存的税后利息</summary>
         <div class="res-h"><h3 id="cResTitle"></h3>
           <div class="chips" id="cTab"><button type="button" class="chipbtn on" data-p="td">普通定存</button><button type="button" class="chipbtn" data-p="pie">PIE 定存</button></div></div>
@@ -733,10 +733,8 @@
     }
     return best;
   }
-  // 计算器不算中资银行和印度的银行(利率总表里照常列出)
-  function calcOk(b){return b.group!=='cn'&&!/Baroda|Bank of India/.test(b.name);}
-  function tdBanks(){return data.banks.filter(calcOk);}
-  function pieBanks(){return data.pie?data.pie.banks.filter(calcOk):[];}
+  function tdBanks(){return data.banks;}
+  function pieBanks(){return data.pie?data.pie.banks:[];}
   var calcTab='td';
   function initCalc(){
     var sel=$('cTerm');
