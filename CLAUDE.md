@@ -57,7 +57,7 @@ assets/                 # 微信二维码等公共图
 
 ## 新西兰存款利率(`nz-rates/`)
 
-主页导航里的独立页面,从上到下:利率清单(和 PDF 清单同一种紧凑表格,三块直接排开不用切换:普通定存、PIE 定存、活期储蓄三栏小表;点表头排序,银行筛选只有 全部 / 四大行 / 其他,对两张定存表同时生效,「其他」含中资银行)、税后收益计算器(自动比较普通定存 / PIE / 拆开存)、四张说明卡。页面和 `pdf.html` 的表格、说明内容是对应的两份(网页用 `fill` / `fillSav`,带深色模式和官网链接;PDF 是固定 A4 版面),改列或改说明文字时两边一起改。银行名统一显示英文。页面用 JS 读取 `nz-rates/data/rates.json` 渲染。
+主页导航里的独立页面,从上到下:利率清单(和 PDF 清单同一种紧凑表格,三块直接排开不用切换:普通定存、PIE 定存、活期储蓄三栏小表;点表头排序,银行筛选是 全部 / 四大行 + Kiwibank / 中资 / 其他,对两张定存表同时生效)、税后收益计算器(自动比较普通定存 / PIE / 拆开存)、四张说明卡。页面和 `pdf.html` 的表格、说明内容是对应的两份(网页用 `fill` / `fillSav`,带深色模式和官网链接;PDF 是固定 A4 版面),改列或改说明文字时两边一起改。银行名统一显示英文。页面用 JS 读取 `nz-rates/data/rates.json` 渲染。
 
 - 数据:`python3 tools/nz-rates-scrape.py` 从 termdepositrates.co.nz 的普通定存总表和 PIE 表采集(一天一次,只取利率/评级/起存额这些事实数据),写入 `rates.json`(PIE 在 `pie` 字段;PIE 表采集失败时沿用上一份并打印警告,不影响主表),并往 `history.jsonl` 追加当天快照(留给以后做走势图)。`--check` 只校验不写文件。
 - **每日自动更新**:`.github/workflows/nz-rates.yml` 每天 UTC 02:30 跑一次采集,数据有变化就由 `github-actions[bot]` 提交到 main。所以 **main 上会有机器人的提交:本地推送前先 `git pull --rebase origin main`**。也可以在 GitHub Actions 页面手动点 Run workflow,或 `gh workflow run nz-rates`。

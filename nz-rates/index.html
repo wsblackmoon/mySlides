@@ -280,7 +280,8 @@
     <div class="sh"><h2>普通定存</h2><span class="sub">各银行挂牌年利率（%，税前）· 点表头可按该期限排序</span>
       <div class="fgroup" id="fGroup">
         <button class="chipbtn on" data-g="all">全部</button>
-        <button class="chipbtn" data-g="big4">四大行</button>
+        <button class="chipbtn" data-g="main">四大行 + Kiwibank</button>
+        <button class="chipbtn" data-g="cn">中资</button>
         <button class="chipbtn" data-g="other">其他</button>
       </div></div>
     <div class="tablewrap"><table class="t" id="tTd"><thead></thead><tbody></tbody></table></div>
@@ -487,8 +488,11 @@
     var t=$(id),thead=t.querySelector('thead'),tbody=t.querySelector('tbody'),terms=d.terms,notes=[];
     thead.textContent='';tbody.textContent='';
     var s=state.sort;if(s!=='name'&&terms.indexOf(s)<0)s=terms.indexOf(12)>=0?12:terms[0];
-    // 「其他」= 四大行以外的所有银行(含中资)
-    var banks=d.banks.filter(function(b){return state.group==='all'||(state.group==='big4')===(b.group==='big4');}).sort(function(a,b){
+    // 筛选分三组:四大行 + Kiwibank / 中资 / 其他
+    var banks=d.banks.filter(function(b){
+      var g=b.group==='big4'||b.name==='Kiwibank'?'main':(b.group==='cn'?'cn':'other');
+      return state.group==='all'||g===state.group;
+    }).sort(function(a,b){
       return s==='name'?a.name.localeCompare(b.name):((b.rates[s]||0)-(a.rates[s]||0)||a.name.localeCompare(b.name));
     });
     var hr=el('tr'),h0=el('th','sortable'+(s==='name'?' sorted':''),'银行'+(s==='name'?' ▲':''));
