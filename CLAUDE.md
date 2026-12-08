@@ -9,12 +9,12 @@
 ## 结构
 
 ```
-index.html              # 主页：导航(个人主页/作品集/AI战略咨询) + 作品集(企业服务 / 个人思考)
+index.html              # 主页：导航(个人主页/新西兰存款利率/新西兰学区房/作品集/AI战略咨询) + 「正在做的事」三张卡 + 主要经历 + 作品集(企业服务 / 个人思考)
 <slug>/                 # 每个作品/文章一个文件夹
   ├─ slides.html        # 幻灯片版(可选)
   ├─ web.html           # 网页阅读版
   └─ images/            # 该文的配图
-nz-rates/               # 「新西兰存款利率」页面(主页导航第 4 个入口);pdf.html / example.html 是可下载成 PDF 的清单和举例(举例里的人物头像在 people/)
+nz-rates/               # 「新西兰存款利率」页面(主页导航第 2 个入口);pdf.html / example.html 是可下载成 PDF 的清单和举例(举例里的人物头像在 people/)
   └─ data/              # rates.json(当前利率)+ history.jsonl(每日快照),由采集脚本生成,勿手改;savings.json(活期储蓄)人工维护
 private/                # 私享会:构建生成的加密页面(勿手改)
 tools/vault-build.mjs   # 私享会加密构建脚本(每份资料独立口令)
