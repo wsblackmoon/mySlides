@@ -15,7 +15,7 @@
     '<aside id="deck-nav" aria-label="幻灯片目录">'+
       '<div class="np-timer"><span class="t" id="deck-tm">00:00</span><button id="deck-tm-pause" title="开始/暂停">▶</button><button id="deck-tm-reset" title="归零">↺</button></div>'+
       '<div class="np-list" id="deck-nav-list"></div>'+
-      '<div class="np-foot"><a id="deck-back">← 返回作品集</a></div>'+
+      '<div class="np-foot"><a id="deck-back">← 返回研究报告</a></div>'+
     '</aside>');
   $('deck-back').href=back;
 

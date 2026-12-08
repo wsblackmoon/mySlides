@@ -9,7 +9,7 @@
 ## 结构
 
 ```
-index.html              # 主页：导航(个人主页/新西兰存款利率/新西兰学区房/作品集/AI战略咨询) + 「正在做的事」三张卡 + 主要经历 + 作品集(企业服务 / 个人思考)
+index.html              # 主页：导航(个人主页/新西兰存款利率/新西兰学区房/研究报告/AI战略咨询) + 「正在做的事」三张卡 + 主要经历 + 研究报告(新西兰理财 / 个人投资 / 企业服务 / 私享会,按这个顺序)
 <slug>/                 # 每个作品/文章一个文件夹
   ├─ slides.html        # 幻灯片版(可选)
   ├─ web.html           # 网页阅读版
@@ -24,18 +24,18 @@ assets/                 # 微信二维码等公共图
   └─ deck/              # 幻灯片演示工具(deck.css + deck.js),所有 slides.html 共用
 ```
 
-现有作品:`ai-paradigm/`、`private-domain/`、`investment-system/`(投资交易系统·上:工具与信息)、`investment-system-2/`(下:分析与执行)、`kexue-shangwang/`(科学上网清单，个人思考首篇)。私享会内容在 `private/`(加密,见下)。
+现有作品:`ai-paradigm/`、`private-domain/`、`investment-system/`(投资交易系统·上:工具与信息)、`investment-system-2/`(下:分析与执行)、`kexue-shangwang/`(科学上网清单)、`fx-aud-nzd-usd/`(澳元、纽币、美元二十年,新西兰理财首篇;自带浅色纸面样式,图表用同目录的 `chart.umd.js`,不引外部字体和 CDN)。私享会内容在 `private/`(加密,见下)。
 
-## 加一篇「个人思考」文章
+## 加一篇「个人投资」文章
 
 1. 新建 `<slug>/web.html`,**风格照 `investment-system/web.html` 或 `kexue-shangwang/web.html`**(暖金阅读版:`.hero/.part/.kick/.pt/.shot/.punch/.end`,不需要深色模式)。配图放 `<slug>/images/`,用 `<img loading="lazy" src="images/xxx.png">` 引用,**不要 base64 内嵌**。
-2. 在 `index.html` 里找到 `<!-- 个人思考 -->`(#works 内 `xp-label` 为「个人思考」的 `.grid.cols-3`),复制一张 `.card` 改内容,链接到 `<slug>/web.html`。卡片有 `reveal` 类(靠首屏 JS 显示,别删)。
+2. 在 `index.html` 里找到 `<!-- 个人投资 -->`(#works 内 `xp-label` 为「个人投资」的 `.grid.cols-3`),复制一张 `.card` 改内容,链接到 `<slug>/web.html`。卡片有 `reveal` 类(靠首屏 JS 显示,别删)。
 3. 本地预览:`python3 -m http.server 8812` → <http://localhost:8812/>。
 4. `git add -A && git commit && git push` 上线。
 
 ## 幻灯片演示工具(`assets/deck/`)
 
-所有 `slides.html` 都用同一套演示外壳:翻页(键盘 ← → 空格 / 点击左右 / 滑动)、分步揭示、底部进度条、左侧目录(M 键开关)、计时器、F 全屏、返回作品集。页面只写内容和内容样式,外壳由脚本自动注入。
+所有 `slides.html` 都用同一套演示外壳:翻页(键盘 ← → 空格 / 点击左右 / 滑动)、分步揭示、底部进度条、左侧目录(M 键开关)、计时器、F 全屏、返回研究报告。页面只写内容和内容样式,外壳由脚本自动注入。
 
 ```html
 <link rel="stylesheet" href="../assets/deck/deck.css">   <!-- 放在页面自己的 <style> 之前 -->
@@ -83,10 +83,10 @@ assets/                 # 微信二维码等公共图
 - 新增/修改/换口令:改源目录 → 仓库根目录运行 `node tools/vault-build.mjs` → 提交 `private/` 并推送。
 - 访问方式:目录页 `private/` 只有一个口令框,不公开任何标题;输入哪份的口令就打开哪份,本机解锁过的资料会列在下面。资料页 `private/<slug>.html` 也可直接分享,打开时要求输入该资料的口令。
 - 原理:PBKDF2(60 万次)派生密钥 + AES-GCM,浏览器本地解密;解锁后本机按资料记住密钥,目录页「锁定本机」清除。
-- **绝不**把私享会内容放进普通 `<slug>/` 目录或「个人思考」卡片。
+- **绝不**把私享会内容放进普通 `<slug>/` 目录或「个人投资」卡片。
 
 ## 内容/发布约定(重要)
 
-- 本仓库是**海外 GitHub Pages**,是我个人公开内容(含个人思考)的默认发布地。
+- 本仓库是**海外 GitHub Pages**,是我个人公开内容(含个人投资)的默认发布地。
 - **不要**把内容发到大陆备案站 `www.fupanjun.com`(南京服务器、已备案的商务站);二者定位不同,敏感内容发备案站有下架风险。
 - 提交署名用 `AaronWU`。

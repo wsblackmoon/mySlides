@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>澳元、纽币、美元二十年</title>
+<meta name="description" content="2006 到 2026 年澳元、纽币兑美元和美元指数的走势，配上三国政策利率、利差、铁矿石和奶粉价格，看汇率跟着什么走。">
+<style>
+:root{
+  /* 一列正文、五段内容；每段"结论 + 图 + 要点" */
+  --bg:#f6f4ef; --panel:#ffffff; --ink:#1d2230; --muted:#5f6675; --line:#dcd8cf;
+  --au:#2a6f97; --nz:#c96d2f; --us:#2f8f5b; --dxy:#6b5ca5;
+  --display:"Noto Serif SC","Songti SC","STSong","SimSun",serif; --body:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#15181f; --panel:#1d212b; --ink:#e8e6e0; --muted:#9aa0ac; --line:#333946; --au:#5fa3d0; --nz:#e38a4c; --us:#4fb57a; --dxy:#a596dc; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --bg:#15181f; --panel:#1d212b; --ink:#e8e6e0; --muted:#9aa0ac; --line:#333946; --au:#5fa3d0; --nz:#e38a4c; --us:#4fb57a; --dxy:#a596dc; color-scheme:dark; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.7;font-size:16px}
+main{max-width:880px;margin:0 auto;padding:28px 16px 64px}
+.back{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;margin-bottom:22px}
+.back:hover{color:var(--ink)}
+h1{font-family:var(--display);font-size:clamp(26px,4.5vw,38px);line-height:1.25;margin:0 0 8px;text-wrap:balance}
+h2{font-family:var(--display);font-size:22px;margin:48px 0 6px;text-wrap:balance}
+h3{font-size:15px;font-weight:500;margin:0 0 8px}
+p,ul{max-width:65ch} ul{padding-left:1.2em} li{margin:6px 0}
+.sub{color:var(--muted);margin:0 0 28px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.chart{position:relative;height:300px} .chart.s{height:220px}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted);margin:0 0 10px}
+.legend span::before{content:"";display:inline-block;width:18px;height:0;border-top:3px solid currentColor;margin-right:6px;vertical-align:middle}
+.legend .au{color:var(--au)} .legend .nz{color:var(--nz)} .legend .us{color:var(--us)} .legend .dxy{color:var(--dxy)}
+.legend .nz::before{border-top-style:dashed} .legend .us::before{border-top-style:dotted}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap;font-family:var(--mono);font-size:14px}
+.end{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 28px}
+.end div{border-top:3px solid var(--line);padding-top:6px}
+.end .k{font-size:13px;color:var(--muted)} .end .v{font-family:var(--mono);font-size:22px}
+.end .au{border-color:var(--au)} .end .nz{border-color:var(--nz)} .end .dxy{border-color:var(--dxy)}
+hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html#works">← 研究报告</a>
+<h1>澳元、纽币、美元二十年：汇率跟着什么走</h1>
+<p class="sub">2006 到 2026 年，用年末数据看三种货币的涨跌，再配上利率、利差和两种大宗商品的价格。整理于 2026 年 12 月 8 日。</p>
+
+<div class="end">
+  <div class="dxy"><div class="k">美元指数，20 年</div><div class="v">+25%</div></div>
+  <div class="au"><div class="k">澳元兑美元，20 年</div><div class="v">−17%</div></div>
+  <div class="nz"><div class="k">纽币兑美元，20 年</div><div class="v">−23%</div></div>
+  <div class="au"><div class="k">1 澳元换纽币</div><div class="v">1.12 → 1.22</div></div>
+</div>
+<p>澳元和纽币大方向都和美元指数反着走，两者高度同步。2022 年之后出现分化：纽币兑美元跌了约 15%，澳元只跌了约 3%。</p>
+
+<section>
+<h2>一、二十年全景：五个阶段</h2>
+<div class="panel">
+  <h3>澳元、纽币兑美元</h3>
+  <div class="legend"><span class="au">澳元兑美元</span><span class="nz">纽币兑美元</span></div>
+  <div class="chart"><canvas id="cFx" role="img" aria-label="2006 到 2026 年澳元和纽币兑美元年末汇率折线图">澳元从 0.79 到 0.66，纽币从 0.71 到 0.54。</canvas></div>
+</div>
+<div class="panel">
+  <h3>美元指数</h3>
+  <div class="legend"><span class="dxy">美元指数，越高美元越强</span></div>
+  <div class="chart s"><canvas id="cDxy" role="img" aria-label="2006 到 2026 年美元指数年末值折线图">美元指数从 84 升到 105。</canvas></div>
+</div>
+<div class="tw"><table>
+<thead><tr><th>阶段</th><th>澳元兑美元</th><th>纽币兑美元</th><th>美元指数</th><th>典型事件</th></tr></thead>
+<tbody>
+<tr><td>2006–2007 商品牛市</td><td>0.79 → 0.88</td><td>0.71 → 0.77</td><td>84 → 77</td><td>中国需求拉动铁矿石和乳制品；日元套息交易涌入高息的澳纽</td></tr>
+<tr><td>2008 金融危机</td><td>年内 0.98 跌到 0.60</td><td>2009 年初最低约 0.49</td><td>急升后回落</td><td>雷曼倒闭，套息交易平仓，资金逃回美元</td></tr>
+<tr><td>2009–2012 矿业繁荣</td><td>2011 年见顶约 1.10</td><td>2011 年见顶约 0.88</td><td>78–80 低位</td><td>中国四万亿刺激；美联储量化宽松压低美元</td></tr>
+<tr><td>2013–2019 美元回归</td><td>1.04 → 0.70</td><td>0.83 → 0.67</td><td>80 → 96</td><td>美联储缩减购债并开始加息；铁矿石和乳价先后崩盘</td></tr>
+<tr><td>2020–2026 大起大落</td><td>0.57 → 0.77 → 0.66</td><td>0.57 → 0.72 → 0.54</td><td>90 → 114 → 105</td><td>疫情恐慌与全球放水；2022 年美联储猛加息；2026 年中东油价冲击后美联储重新加息</td></tr>
+</tbody></table></div>
+<ul>
+<li>澳纽是"商品加风险"货币。全球经济好、中国需求旺时升值；一有危机，几个月内就能跌两三成。</li>
+<li>纽币现在约 0.54，是 17 年低点，也是这 20 年年末值区间（0.54–0.83）的最底部。位置低不等于会反弹，2015 年之后它再没回到 0.75 以上。</li>
+</ul>
+</section>
+
+<section>
+<h2>二、利率和利差：中期方向的主线</h2>
+<div class="panel">
+  <h3>三国政策利率（%）</h3>
+  <div class="legend"><span class="au">澳洲</span><span class="nz">新西兰</span><span class="us">美国（区间上限）</span></div>
+  <div class="chart"><canvas id="cRate" role="img" aria-label="美国、澳洲、新西兰政策利率年末值折线图">三国政策利率，2006 到 2026 年。</canvas></div>
+</div>
+<div class="panel">
+  <h3>对美利差（本国利率减美国利率，百分点）</h3>
+  <div class="legend"><span class="au">澳洲减美国</span><span class="nz">新西兰减美国</span></div>
+  <div class="chart s"><canvas id="cSpUs" role="img" aria-label="澳洲和新西兰对美国利差折线图">对美利差从正 2 到 4.75 个点，降到负值。</canvas></div>
+</div>
+<ul>
+<li>利差为正的年代，澳纽都强。2008–2014 年美国零利率，澳新比美国高 2 到 4.75 个点，正是澳元破 1、纽币到 0.83 的时期。</li>
+<li>2018 年起两国利率第一次低于美国，此后澳元再没回到 0.80，纽币再没回到 0.75。</li>
+<li>现在新西兰比美国低 1.25 个点，澳洲反而比美国高 0.85 个点，这是两者分化的直接原因。</li>
+<li>利差解释不了危机：2008 年底澳新利差还很高，汇率照样大跌，那是避险资金回流美元。</li>
+</ul>
+</section>
+
+<section>
+<h2>三、2022 年后，纽币为什么比澳元弱</h2>
+<p>核心是利差反转：2022 年底新西兰利率比澳洲高 1.15 个点，现在比澳洲低 2.1 个点，是这 20 年里澳洲利率优势最大的时候。</p>
+<div class="panel">
+  <h3>澳洲减新西兰利差（百分点）</h3>
+  <div class="legend"><span class="au">高于 0 表示澳洲利率更高</span></div>
+  <div class="chart s"><canvas id="cSpAn" role="img" aria-label="澳洲利率减新西兰利率折线图">澳新利差从负 1.15 翻到正 2.1。</canvas></div>
+</div>
+<div class="panel">
+  <h3>澳元兑纽币（1 澳元换多少纽币）</h3>
+  <div class="legend"><span class="au">澳元兑纽币</span></div>
+  <div class="chart s"><canvas id="cCross" role="img" aria-label="澳元兑纽币交叉汇率折线图">澳元兑纽币从 1.08 升到 1.22。</canvas></div>
+</div>
+<div class="tw"><table>
+<thead><tr><th>原因</th><th>新西兰</th><th>澳洲</th></tr></thead>
+<tbody>
+<tr><td>利率</td><td>2023 年加到 5.5%，2024 年 8 月起快速降息，现在 2.75%</td><td>加息慢、顶点低，降息少，2026 年又加了五次到 4.85%</td></tr>
+<tr><td>经济</td><td>2024 年陷入衰退，失业率 5.7%</td><td>增长放缓但没有衰退</td></tr>
+<tr><td>国际收支</td><td>经常账户赤字 2022 年一度接近 GDP 的 9%，要靠外资流入补缺口</td><td>2019–2023 年连续顺差，之后只是小幅赤字</td></tr>
+<tr><td>出口结构</td><td>乳制品、肉类、旅游；能源靠进口</td><td>铁矿石、天然气、煤炭、黄金；油气涨价时是卖方</td></tr>
+</tbody></table></div>
+<p>这一轮纽币弱，很大程度上是前面刹车踩太狠的后果：2021–2023 年新西兰加息更早更猛，把经济打进衰退，只好掉头大幅降息；澳洲当时加得克制，后面通胀回头时反而有空间继续加。</p>
+</section>
+
+<section>
+<h2>四、铁矿石和奶粉：商品这条线</h2>
+<div class="panel">
+  <h3>铁矿石价格（62% 品位到中国，美元/吨）</h3>
+  <div class="legend"><span class="au">铁矿石，澳洲第一大出口</span></div>
+  <div class="chart s"><canvas id="cIron" role="img" aria-label="铁矿石价格年末近似值折线图">铁矿石从 68 美元到约 90 美元，高点 190。</canvas></div>
+</div>
+<div class="panel">
+  <h3>全脂奶粉价格（全球乳制品拍卖，美元/吨）</h3>
+  <div class="legend"><span class="nz">全脂奶粉，新西兰第一大出口</span></div>
+  <div class="chart s"><canvas id="cWmp" role="img" aria-label="全脂奶粉价格年末近似值折线图">全脂奶粉从 2400 美元到约 3855 美元，高点 5000。</canvas></div>
+</div>
+<div class="tw"><table>
+<thead><tr><th>时期</th><th>铁矿石</th><th>奶粉</th><th>澳元兑纽币</th><th>吻合吗</th></tr></thead>
+<tbody>
+<tr><td>2010–2012</td><td>138–170 高位</td><td>3,250–3,700</td><td>1.26–1.32 高位</td><td>吻合</td></tr>
+<tr><td>2013</td><td>小跌</td><td>暴涨到 5,000</td><td>跌到 1.09</td><td>吻合</td></tr>
+<tr><td>2014–2015</td><td>崩到 43</td><td>崩到 2,200</td><td>1.05–1.07 低位</td><td>吻合，两边都惨</td></tr>
+<tr><td>2020</td><td>飙到 160</td><td>3,200 持平</td><td>1.07，没动</td><td>不吻合</td></tr>
+<tr><td>2026</td><td>约 90，偏弱</td><td>约 3,855，偏强</td><td>1.22，澳元反而强</td><td>不吻合</td></tr>
+</tbody></table></div>
+<ul>
+<li>2013 年澳元兑纽币急跌，主因是奶价暴涨，加上澳洲矿业投资见顶、澳联储降息。铁矿石的崩盘在 2014–2015 年。</li>
+<li>现在的商品价格其实对新西兰有利，按比价纽币应该比澳元强，实际却相反。2024 年以后澳元兑纽币走强，靠的是利差。</li>
+<li>反过来说，如果澳新利差收窄，商品这一头并不支持澳元继续强于纽币。</li>
+</ul>
+</section>
+
+<section>
+<h2>五、本周三家央行连着议息</h2>
+<div class="tw"><table>
+<thead><tr><th>央行</th><th class="n">当前利率</th><th>公布时间（新西兰时间）</th><th>市场预期</th><th class="n">预期后</th></tr></thead>
+<tbody>
+<tr><td>澳洲联储</td><td class="n">4.85%</td><td>12 月 8 日下午 4:30</td><td>不动，概率约 97%</td><td class="n">4.85%</td></tr>
+<tr><td>新西兰联储</td><td class="n">2.75%</td><td>12 月 9 日下午 2:00</td><td>加息 0.25 个点，概率约 90%</td><td class="n">3.00%</td></tr>
+<tr><td>美联储</td><td class="n">3.75–4.00%</td><td>12 月 10 日早上 8:00</td><td>加息 0.25 个点，概率约 95%</td><td class="n">4.00–4.25%</td></tr>
+</tbody></table></div>
+<p>三家都按预期走的话，新西兰和美国同步加息，利差不变，纽币兑美元不会因此得到支撑；澳洲对新西兰的利率优势从 2.10 个点收窄到 1.85 个点，仍是三者中最高的。</p>
+<p class="note">以上是 12 月 8 日上午决议公布前的市场预期，不是结果。</p>
+</section>
+
+<hr>
+<section>
+<h2>数据说明</h2>
+<ul>
+<li>汇率、美元指数、政策利率、铁矿石和奶粉价格都是各年年末的近似值，2026 年取 12 月初，没有逐年核对官方数据。年末取点会漏掉年内的极端值，比如 2020 年 3 月的低点。</li>
+<li>美国利率取联邦基金利率区间上限。奶粉 2006–2007 年早于拍卖平台成立，用大洋洲出口价近似。</li>
+<li>2026 年铁矿石约 90 美元是按大连期货价格粗略折算的估计，误差可能有正负 10 美元。</li>
+<li>这是历史关系的梳理，不是走势预测，也不构成投资建议。具体数字以各国央行和交易所公布为准。</li>
+</ul>
+</section>
+
+<section>
+<h2>联系作者</h2>
+<p>吴斯　微信 ID：<span style="font-family:var(--mono)">wsblackmoon</span>（添加时请注明来意）</p>
+</section>
+</main>
+
+<script src="chart.umd.js"></script>
+<script>
+(function(){
+if(!window.Chart)return;
+var Y=[];for(var y=2006;y<=2026;y++)Y.push(String(y));
+var US=[5.25,4.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.5,0.75,1.5,2.5,1.75,0.25,0.25,4.5,5.5,4.5,3.75,4.0];
+var AU=[6.25,6.75,4.25,3.75,4.75,4.25,3.0,2.5,2.5,2.0,1.5,1.5,1.5,0.75,0.1,0.1,3.1,4.35,4.35,3.6,4.85];
+var NZ=[7.25,8.25,5.0,2.5,3.0,2.5,2.5,2.5,3.5,2.5,1.75,1.75,1.75,1.0,0.25,0.75,4.25,5.5,4.25,2.25,2.75];
+var AUD=[0.789,0.876,0.703,0.897,1.023,1.021,1.039,0.892,0.817,0.729,0.721,0.78,0.705,0.702,0.769,0.726,0.681,0.681,0.619,0.665,0.658];
+var NZD=[0.705,0.767,0.58,0.724,0.776,0.776,0.825,0.822,0.78,0.683,0.694,0.709,0.671,0.673,0.719,0.683,0.635,0.632,0.56,0.58,0.54];
+var DXY=[83.7,76.7,81.3,77.9,79,80.2,79.8,80,90.3,98.6,102.2,92.1,96.2,96.4,89.9,95.7,103.5,101.3,108.5,98.3,105];
+var IRON=[68,190,70,112,170,138,145,135,71,43,79,73,72,92,160,120,117,140,100,107,90];
+var WMP=[2400,4700,2100,3500,3700,3590,3250,5000,2270,2200,3570,2800,2700,3330,3200,3900,3200,3300,4000,3160,3855];
+function r(v,n){return +v.toFixed(n)}
+function diff(a,b){return a.map(function(v,i){return r(v-b[i],2)})}
+var charts=[];
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function ds(label,data,token,dash){return{label:label,data:data,_t:token,borderWidth:2.5,borderDash:dash||[],pointRadius:0,pointHoverRadius:4,tension:.25}}
+function mk(id,sets,dec,zero){
+  var el=document.getElementById(id);if(!el)return;
+  var c=new Chart(el,{type:'line',data:{labels:Y,datasets:sets},options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:function(x){return x.dataset.label+'：'+x.parsed.y.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})}}}},
+    scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:11,font:{size:12}}},y:{ticks:{maxTicksLimit:6,font:{size:12}}}}}});
+  c._zero=zero;charts.push(c);
+}
+function paint(){
+  var line=css('--line'),muted=css('--muted'),ink=css('--ink');
+  charts.forEach(function(c){
+    c.data.datasets.forEach(function(d){var k=css(d._t);d.borderColor=k;d.backgroundColor=k});
+    c.options.scales.x.ticks.color=muted;c.options.scales.y.ticks.color=muted;
+    c.options.scales.y.grid.color=function(x){return c._zero&&x.tick.value===0?muted:line};
+    c.options.plugins.tooltip.backgroundColor=ink;
+    c.update('none');
+  });
+}
+mk('cFx',[ds('澳元兑美元',AUD,'--au'),ds('纽币兑美元',NZD,'--nz',[7,4])],3,false);
+mk('cDxy',[ds('美元指数',DXY,'--dxy')],1,false);
+mk('cRate',[ds('澳洲',AU,'--au'),ds('新西兰',NZ,'--nz',[7,4]),ds('美国',US,'--us',[2,3])],2,false);
+mk('cSpUs',[ds('澳洲减美国',diff(AU,US),'--au'),ds('新西兰减美国',diff(NZ,US),'--nz',[7,4])],2,true);
+mk('cSpAn',[ds('澳洲减新西兰',diff(AU,NZ),'--au')],2,true);
+mk('cCross',[ds('澳元兑纽币',AUD.map(function(v,i){return r(v/NZD[i],3)}),'--au')],3,false);
+mk('cIron',[ds('铁矿石',IRON,'--au')],0,false);
+mk('cWmp',[ds('全脂奶粉',WMP,'--nz',[7,4])],0,false);
+paint();
+try{
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}catch(e){}
+})();
+</script>
+</body>
+</html>
