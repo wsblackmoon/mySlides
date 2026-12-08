@@ -1,0 +1,33 @@
+<!doctype html><html lang=zh><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>新西兰学区房 · 吴斯 Aaron Wu</title>
+<meta name=description content="奥克兰各校网内的在售住宅：按土地、房屋、朝向景观、位置、街区五个维度评分，带地块地图、3D 地形和周边成交。">
+<meta property="og:title" content="新西兰学区房 · 吴斯 Aaron Wu">
+<meta property="og:description" content="奥克兰各校网内的在售住宅：五个维度评分，带地块地图、3D 地形和周边成交。">
+<link rel=stylesheet href="app.css"></head><body class=shpub>
+<header class=pubhead><a class=pubback href="../" title="回到主页">‹ 吴斯 Aaron Wu</a><b>新西兰学区房</b><a class=pubcta href="../#contact">联系我</a></header>
+<div class=main id=root><div class=content><div class=empty>加载中…</div></div></div>
+<div class=toast id=toast></div>
+<div class=modal id=modal><div class=box id=modalBox></div></div>
+<script>
+// 公开页:工作台那套学区房页面的公开模式。这里只补上它依赖的几个小函数,数据全部读 data/ 下的静态文件。
+window.SH_PUB = true;
+function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var ICONS={school:'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>'};
+function ic(n,sz){sz=sz||16;return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;flex:0 0 auto">'+(ICONS[n]||'')+'</svg>';}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3200);}
+function _srcEsc(n){return String(n).replace(/\\/g,"\\\\").replace(/'/g,"\\'");}
+async function api(path){
+  var u=new URL(path,location.href),p=u.pathname.replace(/^.*\/api\/schoolhomes/,''),q=u.searchParams,f=null,id=q.get('id')||'';
+  if(!/^[\w-]*$/.test(id)) return {ok:false,reason:'没有这套'};
+  if(p==='') f='data/index.json';
+  else if(p==='/item') f='data/h/'+id+'.json';
+  else if(p==='/comps') f='data/c/'+id+'/'+(parseInt(q.get('radius'),10)||500)+'_'+(parseInt(q.get('months'),10)||0)+'.json';
+  else if(p==='/sales') f='data/s/'+id+'.json';
+  if(!f) return {ok:false,reason:'公开页没有这个功能'};
+  var r=await fetch(f,{cache:'no-cache'}); if(!r.ok) return {ok:false,reason:'没有取到数据'}; return r.json();
+}
+</script>
+<script src="js/schoolhomes.js"></script>
+<script>loadSchoolhomes();</script>
+</body></html>
