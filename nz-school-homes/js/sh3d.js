@@ -4,7 +4,8 @@
 // 两种房屋画法:
 //   体块    OpenStreetMap 的平面轮廓按层数拉高(每层 2.7 米 + 示意屋顶)。邻居一律一层。
 //   详细    it.model3d(core/sh_model3d.py 读户型图得到的分层房间):楼板、全高的墙、走道、楼梯、四面坡屋顶;自动摆到和房屋轮廓重合最多的位置(见 placeFit)。
-// 房子埋多深是推的:两层以上且地面有高差 → 底层地面取房屋周围地面的最低处(底层靠坡上一侧在土里);否则取最高处(低的一侧画成架空的基础)。
+// 房子落在哪个高度是推的(2026-12-08 改;以前两层以上一律贴最低处,整层埋在土里,和照片对不上):底层地面取房屋脚下原地面的偏高位置(60% 分位),
+// 再把房屋脚下和外面一圈比它高的地面挖平成台地(carve,坡上一侧留一道土坎),比它低的一侧画成垫高的基础。这样和实景一样是「坐在平台上」,没有埋在土里的房间。
 // 土地默认半透明,好看出哪一部分在地面以下;房屋四周那圈棕色的线是地面和外墙相交的位置。
 import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
@@ -63,15 +64,17 @@ export function mount(el, it) {
   if (c1 - c0 < 2 || r1 - r0 < 2) return null;
   const cell = G0.cell, rows = r1 - r0 + 1, cols = c1 - c0 + 1, Z = new Float32Array(rows * cols);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) Z[r * cols + c] = G0.z[(r + r0) * G0.cols + c + c0];
+  const Z0 = Float32Array.from(Z);      // 原始地面;Z 是挖出房屋台地之后的(见 carve),地形、等高线、贴地的线都用 Z
   let zmin = Infinity, zmax = -Infinity; Z.forEach(v => { if (v < zmin) zmin = v; if (v > zmax) zmax = v; });
   const gx0 = G0.x0 + c0 * cell, gy0 = G0.y0 - r0 * cell, gx1 = gx0 + (cols - 1) * cell, gy1 = gy0 - (rows - 1) * cell;
   const R = Math.max(gx1 - gx0, gy0 - gy1) / 2, cx = (gx0 + gx1) / 2, cy = (gy0 + gy1) / 2;
-  const elev = (x, y) => {
+  const elevIn = (Z, x, y) => {
     let fc = (x - gx0) / cell, fr = (gy0 - y) / cell;
     fc = Math.max(0, Math.min(cols - 1.001, fc)); fr = Math.max(0, Math.min(rows - 1.001, fr));
     const c = Math.floor(fc), r = Math.floor(fr), u = fc - c, v = fr - r;
     return (Z[r * cols + c] * (1 - u) + Z[r * cols + c + 1] * u) * (1 - v) + (Z[(r + 1) * cols + c] * (1 - u) + Z[(r + 1) * cols + c + 1] * u) * v;
   };
+  const elev = (x, y) => elevIn(Z, x, y);
   const Y = (x, y) => elev(x, y) - zmin;
   const P = (x, y, up) => new THREE.Vector3(x, Y(x, y) + (up || 0), -y);
   const inGrid = (x, y) => x >= gx0 && x <= gx1 && y <= gy0 && y >= gy1;
@@ -101,7 +104,30 @@ export function mount(el, it) {
     if (fa && ba) return [Math.max(1, Math.min(3, Math.round(fa / ba))), '按建筑面积 ÷ 占地面积估的'];
     return [1, '没有层数信息，按一层画'];
   }
-  // 一圈轮廓 → 周围地面的最低 / 最高处,和底层地面的高度(见文件头的说明)
+  // 本房落地:polys = 房屋的平面(体块是轮廓,详细是每间房的四角)。按原地面定底层高度 f0,再把脚下和外面一圈高出 f0 的地面挖平。
+  // 返回 { lo, hi, f0, cut }(都是相对 zmin 的高度;lo / hi = 房屋脚下原地面的最低 / 最高处)
+  const APRON = 1.5, BATTER = 2.2, SEAT_Q = 0.6;
+  function carve(polys) {
+    const hs = [];
+    polys.forEach(pts => { for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2));
+      for (let j = 0; j < k; j++) { const x = a[0] + (b[0] - a[0]) * j / k, y = a[1] + (b[1] - a[1]) * j / k; if (inGrid(x, y)) hs.push(elevIn(Z0, x, y) - zmin); } } });
+    const inside = (x, y) => polys.some(p => pip(x, y, p));
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (inside(gx0 + c * cell, gy0 - r * cell)) hs.push(Z0[r * cols + c] - zmin);
+    if (!hs.length) return null;
+    hs.sort((a, b) => a - b);
+    const lo = hs[0], hi = hs[hs.length - 1], f0 = hs[Math.min(hs.length - 1, Math.round((hs.length - 1) * SEAT_Q))], pad = f0 + zmin - 0.04;
+    const dseg = (x, y, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy, t = L ? Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / L)) : 0; return Math.hypot(x - a[0] - vx * t, y - a[1] - vy * t); };
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const i = r * cols + c, x = gx0 + c * cell, y = gy0 - r * cell; if (Z[i] <= pad) continue;
+      let d = 0;
+      if (!inside(x, y)) { d = Infinity; polys.forEach(p => { for (let k = 0; k < p.length; k++) d = Math.min(d, dseg(x, y, p[k], p[(k + 1) % p.length])); }); }
+      if (d >= APRON + BATTER) continue;
+      const u = d <= APRON ? 0 : (d - APRON) / BATTER, w = 1 - u * u * (3 - 2 * u);
+      Z[i] = Math.min(Z[i], Z0[i] - (Z0[i] - pad) * w);
+    }
+    return { lo: lo, hi: hi, f0: f0, cut: hi - f0 > 0.3 };
+  }
+  // 邻居:一圈轮廓 → 周围地面的最低 / 最高处,坐在最高处
   function seat(pts, n) {
     const ys = [];
     for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]))); for (let j = 0; j < k; j++) ys.push(Y(a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k)); }
@@ -122,8 +148,8 @@ export function mount(el, it) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
     const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: color, depthTest: false, transparent: true })); l.renderOrder = 6; return l;
   }
-  function house(pts, n, own) {       // 体块:基础(架空时)+ 墙体 + 每层的楼面线 + 地面线 + 示意屋顶
-    const g = new THREE.Group(), s = seat(pts, n), c = centroid(pts), top = s.f0 + n * FLOOR_H, roofH = own ? 1.5 : 1.2;
+  function house(pts, n, own, mySeat) {       // 体块:基础(架空时)+ 墙体 + 每层的楼面线 + 地面线 + 示意屋顶
+    const g = new THREE.Group(), s = mySeat || seat(pts, n), c = centroid(pts), top = s.f0 + n * FLOOR_H, roofH = own ? 1.5 : 1.2;
     if (s.f0 - s.lo > 0.3) g.add(extrude(pts, s.lo - 0.3, s.f0, '#9ca3af'));
     g.add(extrude(pts, s.f0, top, own ? '#fbf6ea' : '#cbd5e1', own ? null : 0.3));
     if (!own) { g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.material.depthWrite = false; o.renderOrder = 1; } }); g.userData = { top: top, c: c, seat: s }; return g; }      // 邻居:只画半透明的墙体,不画屋顶、不投影,免得挡住本房
@@ -295,16 +321,18 @@ export function mount(el, it) {
     if (flat.length) out.push({ rects: flat.map(Lf), form: 'flat' });
     return out;
   }
-  function detail(grp) {
-    const M = st.model, lvls = M.levels || [];
+  function placed() {      // 户型图摆到地图上的位置(placeFit 的结果)和「户型图坐标 → 地图坐标」
+    const M = st.model;
     if (!st.fitRes || st.fitKey !== String(M.rot)) { st.fitRes = placeFit(M); st.fitKey = String(M.rot); }
     const F = st.fitRes, be = F.beta * Math.PI / 180, cb = Math.cos(be) * F.s, sb = Math.sin(be) * F.s;
     const w = (px, py) => [F.c[0] + (px - F.pc[0]) * cb + (py - F.pc[1]) * sb, F.c[1] - (px - F.pc[0]) * sb + (py - F.pc[1]) * cb];
-    const corners = r => [w(r.x0, r.y0), w(r.x1, r.y0), w(r.x1, r.y1), w(r.x0, r.y1)];
+    return { F: F, be: be, corners: r => [w(r.x0, r.y0), w(r.x1, r.y0), w(r.x1, r.y1), w(r.x0, r.y1)] };
+  }
+  function detail(grp) {
+    const M = st.model, lvls = M.levels || [];
+    const pl = placed(), F = pl.F, be = pl.be, corners = pl.corners;
     const n = settle(M);
-    const ys = [].concat.apply([], F.ind.map(r => corners(r).filter(q => inGrid(q[0], q[1])).map(q => Y(q[0], q[1]))));
-    const s = ys.length ? { lo: Math.min.apply(null, ys), hi: Math.max.apply(null, ys) } : { lo: Y(F.c[0], F.c[1]), hi: Y(F.c[0], F.c[1]) };
-    s.cut = n >= 2 && s.hi - s.lo > 1.0; s.f0 = s.cut ? s.lo : s.hi;
+    const s = st.seat || { lo: Y(F.c[0], F.c[1]), hi: Y(F.c[0], F.c[1]), f0: Y(F.c[0], F.c[1]), cut: false };
     // 房子在自己的坐标里建(x 向户型图右、z 向户型图下,单位米),整体转到位
     const hg = new THREE.Group(); hg.position.set(F.c[0], s.f0, -F.c[1]); hg.rotation.y = -be; grp.add(hg);
     const L = r => [(r.x0 - F.pc[0]) * F.s, (r.y0 - F.pc[1]) * F.s, (r.x1 - F.pc[0]) * F.s, (r.y1 - F.pc[1]) * F.s];      // [x0, y0, x1, y1] 米
@@ -375,6 +403,10 @@ export function mount(el, it) {
     if (world) { scene.remove(world); world.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
     world = new THREE.Group(); scene.add(world);
     const glass = st.glass;
+    // 先定本房落在哪、把台地挖出来(之后的地形、等高线、贴地的线都按挖过的地面画)
+    Z.set(Z0); st.seat = null; st.seats = [];
+    if (st.detail && st.model) { const pl = placed(); st.seat = carve(pl.F.ind.map(pl.corners)); }
+    else st.seats = owns.map(b => b.every(q => inGrid(q[0], q[1])) ? carve([b]) : null);
     // 地形
     const pos = new Float32Array(rows * cols * 3), col = new Float32Array(rows * cols * 3), idx = [];
     const cin = new THREE.Color('#a9d68a'), cout = new THREE.Color('#d3d8c8'), tmp = new THREE.Color();
@@ -456,7 +488,7 @@ export function mount(el, it) {
     } else {
       owns.forEach((b, i) => {
         if (!b.every(q => inGrid(q[0], q[1]))) return;
-        const h = house(b, n, true); world.add(h);
+        const h = house(b, n, true, st.seats[i]); world.add(h);
         if (i === 0) { bury = { n: n, seat: h.userData.seat }; ownTop = new THREE.Vector3(h.userData.c[0], h.userData.top, -h.userData.c[1]); }
       });
       if (ownTop) { const s = label('本房', { bg: '#dc2626', color: '#fff', size: R * 0.075 }); s.position.copy(ownTop).add(new THREE.Vector3(0, R * 0.07, 0)); world.add(s); }
