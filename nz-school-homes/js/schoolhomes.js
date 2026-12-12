@@ -2,7 +2,7 @@
 // 数据:GET /api/schoolhomes(清单 + 各学校计数 + 采集概况)、GET /api/schoolhomes/item?id=(单条全量)、图片 /shfile/<uid>/<文件>。
 // 采集在插件弹窗「学区房」面板(listing.js);学校清单在后端 core/providers/schoolhomes.py。
 const SH = { items: [], schools: [], ov: {}, sel: [], fold: {}, q: '', st: 'live', beds: 'all', title: 'all', price: 'all', flag: 'all', suburb: '', sort: 'listed', dir: -1, page: 0,
-  view: 'rank', band: '100_150', rsort: 'total' };   // view: rank 排行榜 | list 清单;band 价位段;rsort 排行榜按哪一项排
+  view: 'rank', band: 'gt250', rsort: 'total' };   // view: rank 排行榜 | list 清单;band 价位段;rsort 排行榜按哪一项排
 // 价位段和维度的名字要和 script_datacollect/sh_score.py 的 PARAMS 对上
 const SH_BANDS = [['lt100', '100 万以下'], ['100_150', '100–150 万'], ['150_250', '150–250 万'], ['gt250', '250 万以上']];
 const SH_DIMS = [['land', '土地', 28], ['building', '房屋', 28], ['aspect', '朝向景观', 17], ['location', '位置', 17], ['street', '街区', 10]];
@@ -29,7 +29,8 @@ function shFilt() { SH.fopen = !SH.fopen; shDraw(); }
 async function loadSchoolhomes() {
   let d; try { d = await api('/api/schoolhomes'); } catch (e) { d = { items: [], schools: [], overview: {} }; }
   SH.items = d.items || []; SH.schools = d.schools || []; SH.ov = d.overview || {}; SH.canPub = !!d.can_pub; SH.pubUrl = d.pub_url || '';
-  if ((d.bands || []).length) SH_BANDS.splice(0, SH_BANDS.length, ...d.bands);                 // 价位段的名字跟着分界线变
+  if ((d.bands || []).length) SH_BANDS.splice(0, SH_BANDS.length, ...d.bands);
+  if (!SH_BANDS.some(b => b[0] === SH.band)) SH.band = SH_BANDS[SH_BANDS.length - 1][0];      // 默认看最贵的一档(用户 2026-12-13 定:250 万以上);档位名对不上时取最后一档                 // 价位段的名字跟着分界线变
   if (d.weights) SH_DIMS.forEach(x => { if (d.weights[x[0]] != null) x[2] = d.weights[x[0]]; });   // 维度权重可在「评分参数」里改
   SH.sel = SH.sel.filter(id => SH.schools.some(s => s.id === id));
   if (SH_PUB && !SH.pubInit) { SH.pubInit = 1; SH.view = 'list'; SH.st = 'all'; }      // 公开页房源不多:先看清单(全部状态),排行榜留作第二个视图
@@ -867,7 +868,7 @@ function shVdescGen(it) {
   const landN = it.land_area ? Math.round(it.land_area) : (landP ? parseInt(String(landP.value), 10) : 0), sea = part('location', '到海边'), seaM = sea ? parseInt(String(sea.value).replace(/[^0-9]/g, ''), 10) : 0;
   const tags = [hi ? hi + ' 校网' : '', it.beds != null ? it.beds + ' 卧' + (it.baths != null ? ' ' + it.baths + ' 浴' : '') : '', landN ? '土地 ' + landN + '㎡' : '', zone ? String(zone.value) : '',
     it.year_built >= new Date().getFullYear() - 12 ? it.year_built + ' 年建' : '', seaM && seaM <= 500 ? '离海 ' + seaM + ' 米' : '', tk === 'freehold' ? '永久产权' : '', s.total != null ? '综合评分 ' + Math.round(s.total) : ''].filter(Boolean).slice(0, 6);
-  if (tags.length) L.push(tags.join(' | '));
+  for (let i = 0; i < tags.length; i += 3) L.push(tags.slice(i, i + 3).join(' | '));      // 每三个标签一行
   L.push('', '【房屋参数】');
   const add = (k, v) => { if (v) L.push(k + '：' + v); };
   add('户型', [(it.beds != null ? it.beds + ' 卧' : ''), (it.baths != null ? it.baths + ' 浴' : ''), (it.cars != null ? it.cars + ' 车位' : '')].filter(Boolean).join(' '));
