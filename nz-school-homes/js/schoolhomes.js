@@ -33,7 +33,7 @@ async function loadSchoolhomes() {
   if (d.weights) SH_DIMS.forEach(x => { if (d.weights[x[0]] != null) x[2] = d.weights[x[0]]; });   // 维度权重可在「评分参数」里改
   SH.sel = SH.sel.filter(id => SH.schools.some(s => s.id === id));
   if (SH_PUB && !SH.pubInit) { SH.pubInit = 1; SH.view = 'list'; SH.st = 'all'; }      // 公开页房源不多:先看清单(全部状态),排行榜留作第二个视图
-  const st = document.getElementById('stat'); if (st) st.textContent = '新西兰学区房 · ' + SH.items.length + ' 套';
+  const st = document.getElementById('stat'); if (st) st.textContent = '新西兰豪宅 · ' + SH.items.length + ' 套';
   shRender();
   if (SH_PUB) { const m = /[#&]h=([\w-]+)/.exec(location.hash); if (m && SH.items.some(x => x.id === m[1])) shDetail(m[1]); }
 }
@@ -338,7 +338,9 @@ function shRankSnap() {      // 记下现在每套在自己价位段里的名次
 
 // ---- 评分参数面板:权重、分档、红旗扣分、价位段。说明(每组叫什么、有哪些项)由服务端给,这里只管画输入框 ----
 const SHP = { d: null, v: null, dft: null, tab: 0, busy: false, kind: 'score' };
-const SHP_KIND = { score: { url: '/api/schoolhomes/params', title: '评分参数', what: '保存后会把全部房源重算一遍（几秒，不花钱），排行榜上会标出名次变化。' } };
+const SHP_KIND = { aipd: { url: '/api/aip/params?kind=direct', title: '企业评分参数', what: '保存后会把全部企业重算一遍（不到一秒，不花钱）。', after: r => { toast('已重算 ' + (r.scored || '') + ' 家企业'); loadAip(); } },
+  aip: { url: '/api/aip/params', title: '基金评分参数', what: '保存后会把全部基金重算一遍（不到一秒，不花钱）。', after: r => { toast('已重算 ' + (r.scored || '') + ' 只基金'); loadAip(); } },
+  score: { url: '/api/schoolhomes/params', title: '评分参数', what: '保存后会把全部房源重算一遍（几秒，不花钱），排行榜上会标出名次变化。' } };
 const shpClone = o => JSON.parse(JSON.stringify(o));
 function shpView(d, params) {     // 服务端的值 → 面板上显示的值(占比显示成百分数)
   const v = shpClone(params);
@@ -346,7 +348,7 @@ function shpView(d, params) {     // 服务端的值 → 面板上显示的值(�
   return v;
 }
 async function shParams(kind) {
-  SHP.kind = 'score'; SHP.tab = 0;
+  SHP.kind = SHP_KIND[kind] ? kind : 'score'; SHP.tab = 0;      // 这块面板是通用的:AIP 投资移民的基金评分参数也用它(kind = 'aip')
   const b = document.getElementById('modalBox'); if (!b) return;
   b.style.width = 'min(880px,96vw)'; b.style.maxWidth = '96vw'; b.style.maxHeight = '94vh'; b.style.overflowY = 'auto';
   b.scrollTop = 0;
@@ -424,11 +426,12 @@ async function shpSave() {
   const bad = JSON.stringify(SHP.v).includes('""');
   if (empty || bad) { if (err) err.textContent = '有格子是空的，填上数再保存（别的页签里也看一下）'; return; }
   SHP.busy = true; shpRender();
-  const prev = shRankSnap();
+  const after = SHP_KIND[SHP.kind].after, prev = after ? null : shRankSnap();
   let r = null; try { r = await api(SHP_KIND[SHP.kind].url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ params: SHP.v }) }); } catch (e) {}
   SHP.busy = false;
   if (!r || !r.ok) { shpRender(); const e2 = document.getElementById('shpErr'); if (e2) e2.innerHTML = ((r && r.errors) || ['保存没成功，稍后再试']).map(esc).join('<br>'); return; }
   document.getElementById('modal').classList.remove('show');
+  if (after) { after(r); return; }
   SH.prev = prev; SH.view = 'rank';
   await loadSchoolhomes();
   const moved = SH.items.filter(it => it.score && !it.score.out && prev[it.id] && Math.abs((it.score.total || 0) - prev[it.id].total) >= 0.05).length;
@@ -852,6 +855,80 @@ async function shPubSync() {
   SH.pubBusy = false;
   toast(r && r.ok ? (r.pushed ? '公开页已更新（' + r.n + ' 套），约一分钟后生效' : '公开页已是最新（' + r.n + ' 套）') : '同步没成功：' + ((r && (r.reason || r.error)) || '后端没回应'));
 }
+// ===== 详情里的「视频号描述」:按库里的字段自动拼一段纯文字(参数 / 对口学区 / 评分卡),可以改、保存、复制去视频号 =====
+let SH_VD = null;      // 当前这套:{id, auto: 自动生成的, saved: 库里存的那份(没有就是 null)}
+function shVdescGen(it) {
+  const s = it.score || {}, dims = s.dims || {}, part = (d, name) => { const ps = (dims[d] || {}).parts || {}; const k = Object.keys(ps).find(k => ps[k].name === name); return k && ps[k].known ? ps[k] : null; };
+  const wan = v => v ? '$' + (Math.round(v / 1000) / 10) + ' 万' : '', L = [];
+  const tk = shTitleKind(it.title_type), zone = part('land', '规划分区'), landP = part('land', '土地面积'), slope = part('land', '地势');
+  L.push('好房共赏', it.address || '');      // 第一行固定是「好房共赏」(用户 2026-12-13 定)
+  // 地址下面一行短标签(放视频头图用):校网、户型、土地、分区、新房、近海、产权、综合分,有哪样写哪样,最多 6 个
+  const hi = SH.schools.filter(x => x.level === '高中' && (it.zones || it.schools || []).includes(x.id)).map(x => shShort(x.name))[0];
+  const landN = it.land_area ? Math.round(it.land_area) : (landP ? parseInt(String(landP.value), 10) : 0), sea = part('location', '到海边'), seaM = sea ? parseInt(String(sea.value).replace(/[^0-9]/g, ''), 10) : 0;
+  const tags = [hi ? hi + ' 校网' : '', it.beds != null ? it.beds + ' 卧' + (it.baths != null ? ' ' + it.baths + ' 浴' : '') : '', landN ? '土地 ' + landN + '㎡' : '', zone ? String(zone.value) : '',
+    it.year_built >= new Date().getFullYear() - 12 ? it.year_built + ' 年建' : '', seaM && seaM <= 500 ? '离海 ' + seaM + ' 米' : '', tk === 'freehold' ? '永久产权' : '', s.total != null ? '综合评分 ' + Math.round(s.total) : ''].filter(Boolean).slice(0, 6);
+  if (tags.length) L.push(tags.join(' | '));
+  L.push('', '【房屋参数】');
+  const add = (k, v) => { if (v) L.push(k + '：' + v); };
+  add('户型', [(it.beds != null ? it.beds + ' 卧' : ''), (it.baths != null ? it.baths + ' 浴' : ''), (it.cars != null ? it.cars + ' 车位' : '')].filter(Boolean).join(' '));
+  add('建筑面积', it.floor_area ? Math.round(it.floor_area) + ' ㎡' : '');
+  add('土地面积', it.land_area ? Math.round(it.land_area) + ' ㎡' : (landP ? String(landP.value) : ''));
+  add('地契', it.title_type ? (tk ? SH_TITLE_CN[tk] + '（' + it.title_type + '）' : it.title_type) : '');
+  add('规划分区', it.unitary_zone ? (zone ? zone.value + '（' + it.unitary_zone.replace(/^Residential\s*-\s*/, '') + '）' : it.unitary_zone) : '');
+  add('建造', it.year_built ? it.year_built + ' 年' : '');
+  add('地势', slope ? String(slope.value) : '');
+  add('政府估值', it.rv ? wan(it.rv) + (it.land_value ? '（其中土地 ' + wan(it.land_value) + '）' : '') : '');
+  add('挂牌方式', it.sale ? '' : (it.price_display || ''));
+  // 对口学区:有网站「In zone」清单就用它(校网内的全部公立学校),没有就用我们关注清单里认出来的
+  const lv = y => /^(9|10|11)-/.test(y) ? '高中' : /^7-(8|10)$/.test(y) ? '初中' : /^1-/.test(y) ? '小学' : (/^7-/.test(y) ? '中学' : '学校');
+  const zin = ((it.school_zones || {}).in || []).slice().sort((a, b) => ['高中', '中学', '初中', '小学', '学校'].indexOf(lv(a.years)) - ['高中', '中学', '初中', '小学', '学校'].indexOf(lv(b.years)));
+  const sch = zin.length ? zin.map(x => lv(x.years) + '：' + x.name + '（' + [x.years ? x.years + ' 年级' : '', x.decile != null ? 'Decile ' + x.decile : '', x.km != null ? '距离 ' + x.km + ' 公里' : ''].filter(Boolean).join('，') + '）')
+    : SH.schools.filter(x => (it.zones || it.schools || []).includes(x.id)).map(x => (x.level || '学校') + '：' + x.name);
+  if (sch.length) { L.push('', '【对口学区】'); sch.forEach(x => L.push(x)); }
+  if (s.total != null && s.dims) {
+    L.push('', '【评分卡】综合 ' + s.total + ' / 100');
+    SH_DIMS.forEach(x => { const d = dims[x[0]]; if (!d) return;
+      const ps = Object.keys(d.parts || {}).map(k => d.parts[k]).filter(p => p.known).map(p => p.name + ' ' + String(p.value).replace(/^推断[:：]/, ''));
+      L.push(x[1] + ' ' + d.score + ' / 10' + (ps.length ? '：' + ps.join('；') : '')); });
+    (s.penalties || []).forEach(p => L.push('扣分 −' + p.pts + '：' + (p.note || '')));
+    (s.flags || []).forEach(f => L.push('提示：' + f));
+    L.push('', '评分按公开数据做的初筛，不是估值，买房前请自己核实并看 LIM 报告。');
+  }
+  return L.join('\n');
+}
+function shVdescHtml(it) {
+  if (SH_PUB) return '';
+  SH_VD = { id: it.id, auto: shVdescGen(it), saved: (it.vdesc || {}).text || null, at: (it.vdesc || {}).at || '' };
+  const btn = (t, fn, pri) => '<span onclick="' + fn + '" style="cursor:pointer;white-space:nowrap;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;' + (pri ? 'background:#4338ca;color:#fff' : 'background:#f1f5f9;color:#475569') + '">' + t + '</span>';
+  return '<textarea id=shVd oninput="shVdescState()" style="width:100%;box-sizing:border-box;min-height:300px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:10px;font-size:13.5px;line-height:1.7;font-family:inherit;color:#0f172a;resize:vertical">' + esc(SH_VD.saved || SH_VD.auto) + '</textarea>'
+    + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">' + btn('复制', 'shVdescCopy()', 1) + (SH.canPub ? btn('保存修改', 'shVdescSave()') : '') + btn('重新自动生成', 'shVdescReset()')
+    + '<span id=shVdSt style="font-size:12px;color:#94a3b8"></span></div>';
+}
+function shVdescState() {
+  const t = document.getElementById('shVd'), st = document.getElementById('shVdSt'); if (!t || !st || !SH_VD) return;
+  const v = t.value, base = SH_VD.saved || SH_VD.auto, n = v.length;
+  st.innerHTML = n + ' 字 · ' + (v !== base ? '<span style="color:#b45309">有改动还没保存</span>' : SH_VD.saved ? (SH_VD.saved === SH_VD.auto ? '已保存' : '这是你改过并保存的版本（' + esc(String(SH_VD.at).slice(0, 10)) + '）' + '，房源数据或评分后来变了的话不会自动跟着变，点「重新自动生成」看最新的') : '自动生成的，可以直接改')
+    + (n > 1000 ? ' · <span style="color:#b91c1c">超过 1000 字，视频号描述可能放不下</span>' : '');
+}
+async function shVdescCopy() {
+  const t = document.getElementById('shVd'); if (!t) return;
+  try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); try { document.execCommand('copy'); } catch (e2) { toast('复制没成功，请手动全选复制'); return; } }
+  toast('已复制，可以粘贴到视频号');
+}
+async function shVdescSave(text) {
+  const t = document.getElementById('shVd'); if (!t || !SH_VD) return;
+  const v = text === undefined ? t.value.trim() : text;
+  let r = null; try { r = await api('/api/schoolhomes/vdesc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: SH_VD.id, text: v === SH_VD.auto ? '' : v }) }); } catch (e) {}
+  if (!r || !r.ok) { toast('保存没成功：' + ((r && r.reason) || '后端没回应')); return false; }
+  SH_VD.saved = r.vdesc ? r.vdesc.text : null; SH_VD.at = r.vdesc ? r.vdesc.at : '';
+  if (text === undefined) toast('已保存'); shVdescState(); return true;
+}
+async function shVdescReset() {
+  const t = document.getElementById('shVd'); if (!t || !SH_VD) return;
+  if (t.value !== SH_VD.auto && !confirm('用最新数据重新生成，现在框里的内容' + (SH_VD.saved ? '和保存过的那份' : '') + '会被替换，确定吗？')) return;
+  if (SH_VD.saved && SH.canPub && (await shVdescSave('')) === false) return;
+  t.value = SH_VD.auto; shVdescState();
+}
 const SH_HIDE_CONTACT = true;      // 详情里的「中介」和「链接」两行先不显示(用户 2026-12-08 定,要录视频);改成 false 就恢复
 function shClose() { document.getElementById('modal').classList.remove('show'); if (SH_PUB) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
 async function shDetail(id) {
@@ -907,6 +984,7 @@ async function shDetail(id) {
     + (SH.canPub && !SH_PUB ? '<span id=shPubBtn onclick="shPub(\'' + _srcEsc(it.id) + '\',' + (it.pub ? 0 : 1) + ')" style="cursor:pointer;white-space:nowrap;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;' + (it.pub ? 'background:#f1f5f9;color:#475569">已发布 · 撤下' : 'background:#16a34a;color:#fff">发布到主页') + '</span>' : '')
     + '<span onclick="shClose()" class=shd-x style="cursor:pointer;color:#94a3b8;font-size:20px;line-height:1;padding:2px 4px">✕</span></div>'
     + (gal ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:22px;align-items:start"><div style="min-width:0">' + gal + '</div>' + facts + '</div>' : facts)
+    + sec('视频号描述', shVdescHtml(it))
     + sec('地块和地势', shMapHtml(it) + shSketchHtml(it))
     + sec('周边成交', shCompsHtml(it))
     + sec('评分卡', shScoreHtml(it))
@@ -919,6 +997,7 @@ async function shDetail(id) {
     + sec('网站给的其它说明', faq)
     + (SH_PUB ? '<div class=shcontact><b>想了解这套房，或者让我帮你看看别的？</b><div>加我微信 <b>wsblackmoon</b>（请说明来意）</div><img src="../assets/wechat-qr.png" alt="微信二维码" loading=lazy>'
         + '<p>以上内容整理自公开挂牌资料和政府公开数据，评分是按公开信息做的初筛，不是估值，也不构成购房建议；价格、面积、校网等以中介和官方记录为准，买房前请自己核实并看 LIM 报告。</p></div>' : '');
+  shVdescState();
   shMapInit(it);
   shCompsLoad();
   sh3dInit(it);
