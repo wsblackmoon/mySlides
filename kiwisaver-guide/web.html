@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KiwiSaver 怎么选</title>
+<meta name="description" content="新西兰 KiwiSaver 入门：规则、五档基金分类、股票和债券的构成，并用三只成长型基金的历年收益对比主动型和指数型，最后是选基金的步骤和常见误区。">
+<style>
+:root{
+  /* 一列正文、七段内容；每段"一句结论 + 表或图 + 要点" */
+  --bg:#f6f4ef; --panel:#ffffff; --ink:#1d2230; --muted:#5f6675; --line:#dcd8cf;
+  --simp:#2a6f97; --quay:#c96d2f; --milf:#2f8f5b;
+  --a1:#2a6f97; --a2:#6aa6c9; --a3:#6b5ca5; --a4:#c9a23a; --a5:#b9b4a8;
+  --display:"Noto Serif SC","Songti SC",serif; --body:"Noto Sans SC","PingFang SC",sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#15181f; --panel:#1d212b; --ink:#e8e6e0; --muted:#9aa0ac; --line:#333946; --simp:#5fa3d0; --quay:#e38a4c; --milf:#4fb57a; --a1:#5fa3d0; --a2:#8cc3e3; --a3:#a596dc; --a4:#d9b85a; --a5:#6f7480; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --bg:#15181f; --panel:#1d212b; --ink:#e8e6e0; --muted:#9aa0ac; --line:#333946; --simp:#5fa3d0; --quay:#e38a4c; --milf:#4fb57a; --a1:#5fa3d0; --a2:#8cc3e3; --a3:#a596dc; --a4:#d9b85a; --a5:#6f7480; color-scheme:dark; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.7;font-size:16px}
+main{max-width:880px;margin:0 auto;padding:28px 16px 64px}
+h1{font-family:var(--display);font-size:clamp(26px,4.5vw,38px);line-height:1.25;margin:0 0 8px;text-wrap:balance}
+h2{font-family:var(--display);font-size:22px;margin:48px 0 6px;text-wrap:balance}
+h3{font-size:15px;font-weight:500;margin:0 0 8px}
+p,ul,ol{max-width:65ch} ul,ol{padding-left:1.3em} li{margin:6px 0}
+a{color:var(--simp)}
+.back{display:inline-block;margin:0 0 22px;font-size:14px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--simp)}
+.sub{color:var(--muted);margin:0 0 28px}
+.key{border-left:3px solid var(--simp);padding:2px 0 2px 14px;margin:10px 0 14px;font-weight:500}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.chart{position:relative;height:320px} .chart.s{height:250px}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted);margin:0 0 10px}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap;font-family:var(--mono);font-size:14px}
+.end{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 0}
+.end>div{border-top:3px solid var(--line);padding-top:6px}
+.end .k{font-size:13px;color:var(--muted)} .end .v{font-family:var(--mono);font-size:22px}
+hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html#works">← 返回研究报告</a>
+<h1>KiwiSaver 怎么选：分类、底层资产和三只基金的十年</h1>
+<p class="sub">给刚到新西兰、第一次接触 KiwiSaver 的人。先讲规则，再讲钱投到了哪里，最后用真实基金的历年收益看主动型和指数型的区别。整理于 2026 年 12 月。</p>
+
+<section>
+<h2>一、KiwiSaver 是什么</h2>
+<p class="key">一个自愿参加、锁到 65 岁的养老投资账户。钱由你选的基金公司拿去投资，不是存款。</p>
+<div class="tw"><table>
+<thead><tr><th>规则</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>什么时候能取</td><td>65 岁。例外：买首套自住房、严重疾病、重大财务困难、永久移居海外（澳洲除外）</td></tr>
+<tr><td>政府补贴</td><td>每年自己存够约 1,043 纽币，政府补约 261 纽币，相当于 25% 的即时回报</td></tr>
+<tr><td>雇主配缴</td><td>有工资收入时，雇主按工资的一定比例配缴</td></tr>
+<tr><td>税</td><td>按个人的 PIR 税率（10.5%、17.5% 或 28%）在基金内扣，不用自己报</td></tr>
+<tr><td>换基金</td><td>换类型、换公司都免费，几天内完成；每人只能有一个账户</td></tr>
+<tr><td>有没有保障</td><td>没有。银行不担保，政府的存款保障计划也不覆盖，净值会涨会跌</td></tr>
+</tbody></table></div>
+<p class="note">补贴金额、配缴比例和领取资格会调整，以税务局公布为准。</p>
+</section>
+
+<section>
+<h2>二、五档基金：区别只在股票占多少</h2>
+<p class="key">档位按"成长资产"（股票、房地产）的占比划分。占比越高，长期回报越高，中途跌得也越深。</p>
+<div class="tw"><table>
+<thead><tr><th>类型</th><th class="n">成长资产占比</th><th>波动</th><th>适合的情况</th><th class="n">10 年平均年化</th></tr></thead>
+<tbody>
+<tr><td>防御型</td><td class="n">10% 以下</td><td>极小</td><td>一两年内要用钱</td><td class="n">约 2–3%</td></tr>
+<tr><td>保守型</td><td class="n">10–35%</td><td>小</td><td>三年内买首套房，或临近退休</td><td class="n">约 3–4%</td></tr>
+<tr><td>平衡型</td><td class="n">35–63%</td><td>中等</td><td>五到十年后用钱</td><td class="n">6.8%</td></tr>
+<tr><td>成长型</td><td class="n">63–90%</td><td>较大</td><td>十年以上才用</td><td class="n">8.6%</td></tr>
+<tr><td>进取型</td><td class="n">90% 以上</td><td>大</td><td>二三十年后才用，能承受一年跌两三成</td><td class="n">10.0%</td></tr>
+</tbody></table></div>
+<p class="note">平衡、成长、进取三档为晨星 2026 年 9 月的同类平均；防御和保守两档是大致水平。过去收益不代表未来。</p>
+<ul>
+<li>入职时没自己选，会被分到政府指定的默认基金，目前统一是平衡型。</li>
+<li>还有按年龄自动调整的生命周期型：年轻时偏股票，越接近 65 岁越保守。</li>
+</ul>
+</section>
+
+<section>
+<h2>三、钱到底投到了哪里</h2>
+<div class="panel">
+  <h3>五档基金的典型资产配比（%）</h3>
+  <div class="legend"><span style="color:var(--a1)">国际股票</span><span style="color:var(--a2)">澳新股票</span><span style="color:var(--a3)">房地产和另类</span><span style="color:var(--a4)">债券</span><span style="color:var(--a5)">现金</span></div>
+  <div class="chart s"><canvas id="cMix" role="img" aria-label="五档基金典型资产配比的堆叠条形图">防御型股票不到一成，进取型股票九成以上。</canvas></div>
+  <p class="note">行业典型水平，不是某一只基金的实际数字，各家可以相差十个点以上。</p>
+</div>
+<div class="tw"><table>
+<thead><tr><th>成长资产</th><th>买的是什么</th></tr></thead>
+<tbody>
+<tr><td>国际股票</td><td>全球大公司，美国约占六七成，主要是英伟达、苹果、微软这类；通常有一部分做汇率对冲</td></tr>
+<tr><td>澳新股票</td><td>新西兰和澳洲上市公司，如费雪派克医疗、奥克兰机场、澳洲四大行</td></tr>
+<tr><td>上市房地产</td><td>商场、写字楼、物流园的上市信托</td></tr>
+<tr><td>另类资产</td><td>未上市公司股权、基础设施、出租公寓项目，不是每家都有</td></tr>
+</tbody></table></div>
+<ul>
+<li>以一只典型的指数成长型基金为例：英伟达约占 3.6%，苹果约占 2.8%。每 1 万纽币里，这两家公司合计约 630 纽币。</li>
+<li>不管选哪家的成长型，实际上都重仓了同一批美国科技股，合计大约占基金的 12%–15%。</li>
+<li>纽币贬值时，没做汇率对冲的海外股票会多赚；纽币反弹时相反。</li>
+</ul>
+</section>
+
+<section>
+<h2>四、债券部分：稳，但不保本</h2>
+<p class="key">保守型和防御型的"稳"，稳在股票少，不代表不会亏。</p>
+<div class="tw"><table>
+<thead><tr><th>基金里的三块</th><th>主要买什么</th></tr></thead>
+<tbody>
+<tr><td>新西兰债券</td><td>新西兰国债、地方政府融资机构债、银行债、大企业债</td></tr>
+<tr><td>国际债券</td><td>各国国债、全球大企业债；几乎全部对冲回纽币</td></tr>
+<tr><td>现金类</td><td>银行存款、短期票据</td></tr>
+</tbody></table></div>
+<div class="tw"><table>
+<thead><tr><th></th><th>定存</th><th>债券基金</th></tr></thead>
+<tbody>
+<tr><td>到期前价值</td><td>不变</td><td>每天波动</td></tr>
+<tr><td>利率上升时</td><td>没影响，到期按新利率续存</td><td>净值下跌</td></tr>
+<tr><td>利率下降时</td><td>续存利率变低</td><td>净值上涨</td></tr>
+</tbody></table></div>
+<ul>
+<li>利率升 1 个点，长期债券的价格大约跌 7%–9%。2022 年全球猛加息，债券基金普遍跌了一成左右，保守型那一年也是亏的。</li>
+<li>短期内要用的钱，现金占比高的防御型比债券占比高的保守型更稳。</li>
+</ul>
+</section>
+
+<section>
+<h2>五、主动型和指数型：三只成长型基金的十年</h2>
+<p class="key">三只基金走了三条完全不同的路，终点却相差无几。区别在费率和过程。</p>
+<div class="tw"><table>
+<thead><tr><th></th><th>Simplicity 成长</th><th>QuayStreet 成长</th><th>Milford 主动成长</th></tr></thead>
+<tbody>
+<tr><td>类型</td><td>指数型</td><td>主动型</td><td>主动型</td></tr>
+<tr><td>年费率</td><td class="n">0.23%</td><td class="n">1.26%</td><td class="n">1.25%</td></tr>
+<tr><td>规模（纽币）</td><td class="n">约 32 亿</td><td class="n">约 2.3 亿</td><td class="n">约 91 亿</td></tr>
+<tr><td>成长资产</td><td class="n">80%</td><td class="n">73%</td><td class="n">70%</td></tr>
+<tr><td>10 年年化（同类排名）</td><td class="n">10.1%（2）</td><td class="n">10.6%（1）</td><td class="n">9.6%（4）</td></tr>
+<tr><td>5 年年化</td><td class="n">12.4%（2）</td><td class="n">12.6%（1）</td><td class="n">9.3%（19）</td></tr>
+<tr><td>3 年年化</td><td class="n">14.0%（3）</td><td class="n">13.1%（6）</td><td class="n">9.0%（23）</td></tr>
+<tr><td>1 年年化</td><td class="n">13.5%（3）</td><td class="n">10.5%（12）</td><td class="n">5.3%（27）</td></tr>
+<tr><td>2022 年</td><td class="n">−14.7%</td><td class="n">−7.9%</td><td class="n">−7.9%</td></tr>
+<tr><td>成立以来年化 / 对照指数</td><td class="n">8.63% / 9.89%</td><td class="n">8.77% / 11.21%</td><td class="n">8.77% / 9.63%</td></tr>
+</tbody></table></div>
+<div class="panel">
+  <h3>2016 年底投入 1 万纽币，到 2026 年 9 月变成多少</h3>
+  <div class="legend"><span style="color:var(--simp)">Simplicity 成长</span><span style="color:var(--quay)">QuayStreet 成长</span><span style="color:var(--milf)">Milford 主动成长</span></div>
+  <div class="chart"><canvas id="cCum" role="img" aria-label="三只成长型基金 2016 年底到 2026 年 9 月的累计价值折线图">三只基金的终点都在 2.5 万纽币上下。</canvas></div>
+  <div class="end">
+    <div style="border-color:var(--simp)"><div class="k">Simplicity 成长</div><div class="v" id="eS"></div></div>
+    <div style="border-color:var(--quay)"><div class="k">QuayStreet 成长</div><div class="v" id="eQ"></div></div>
+    <div style="border-color:var(--milf)"><div class="k">Milford 主动成长</div><div class="v" id="eM"></div></div>
+  </div>
+  <p class="note">按各自然年收益连乘得到，扣费后、税前；2026 年只到 9 月。</p>
+</div>
+<div class="panel">
+  <h3>每个自然年的收益（%）</h3>
+  <div class="legend"><span style="color:var(--simp)">Simplicity 成长</span><span style="color:var(--quay)">QuayStreet 成长</span><span style="color:var(--milf)">Milford 主动成长</span></div>
+  <div class="chart s"><canvas id="cYr" role="img" aria-label="三只成长型基金 2017 到 2026 年各自然年收益的分组柱状图">2022 年三只都下跌，指数型跌得最深。</canvas></div>
+</div>
+<ul>
+<li>Simplicity（指数型）：从不是某一年的第一，但长期稳定在前列。2022 年跌得最深，没有人替你减仓。</li>
+<li>QuayStreet（小型主动）：靠下跌年份少跌赢得排名。规模小、团队小，2026 年 3 月管理架构刚调整过。</li>
+<li>Milford（大型主动）：领先几乎都是 2022 年以前挣的，规模做到近百亿后，近四年持续落后同类。</li>
+<li>三只成立以来都没有跑赢自己设定的对照指数。"同类排名靠前"和"跑赢指数"是两件事。</li>
+</ul>
+<p class="note">本节数据取自基金披露登记处，截至 2026 年 9 月，与第二节的晨星同类平均口径不同，两处数字不宜直接对比。进取型的例子：SBS Wealth 高成长基金年费率 1.24%，高于进取型平均的 0.86%，历史最大回撤接近两成。</p>
+</section>
+
+<section>
+<h2>六、为什么低费率的指数基金能排到前面</h2>
+<ol>
+<li>费率差是唯一确定、每年都兑现的优势。成长型平均费率约 0.99%，指数型可以低到 0.23%，每年相差约 0.75 个点。</li>
+<li>股票仓位通常在同档里偏高，牛市里占便宜。</li>
+<li>海外股票多、新西兰股票少，过去十年正好站在美股科技股这一边。</li>
+<li>多数主动基金扣费后跑不赢指数，所以"只拿平均收益、但几乎不收费"的基金，时间一长自然排到前列。</li>
+<li>几乎不留闲置现金。</li>
+</ol>
+<div class="panel">
+  <h3>费率的复利效应（示意计算）</h3>
+  <div class="tw"><table>
+  <thead><tr><th>10 万纽币放 25 年</th><th class="n">扣费后年化</th><th class="n">25 年后</th></tr></thead>
+  <tbody>
+  <tr><td>费率低 1 个点</td><td class="n">7%</td><td class="n">约 54.3 万</td></tr>
+  <tr><td>费率高 1 个点</td><td class="n">6%</td><td class="n">约 42.9 万</td></tr>
+  <tr><td>差距</td><td class="n"></td><td class="n">约 11.4 万</td></tr>
+  </tbody></table></div>
+  <p class="note">假设的收益率，只用来说明 1 个点费率差的长期影响，不是任何基金的预测。</p>
+</div>
+<ul>
+<li>第 2、3 条来自"股票多、美股多"，未来十年未必延续。只有费率优势是永久的。</li>
+<li>有些指数型基金并非纯被动。比如 Simplicity 成长型有 7%–9% 投在自家的未上市出租公寓上，估值靠评估，变现慢。</li>
+</ul>
+</section>
+
+<section>
+<h2>七、选基金的五步和常见误区</h2>
+<ol>
+<li>先定档位。按什么时候用这笔钱来选：三年内用选保守或防御，十年以上选成长或进取。</li>
+<li>同档内比较。进取型收益高于成长型是股票仓位决定的，不代表基金经理更强。</li>
+<li>看费率。同档里业绩接近时，选便宜的。</li>
+<li>看最大回撤。确认自己在账面跌掉两成时拿得住。</li>
+<li>每年存够约 1,043 纽币，拿满政府补贴。这一步的影响往往大于选哪只基金。</li>
+</ol>
+<div class="tw"><table>
+<thead><tr><th>常见误区</th><th>实际情况</th></tr></thead>
+<tbody>
+<tr><td>在银行开的 KiwiSaver，就只能用这家银行的基金</td><td>可以随时免费换到任何一家，直接向新的提供商申请即可</td></tr>
+<tr><td>保守型不会亏</td><td>加息年份债券会跌，2022 年保守型也是负收益</td></tr>
+<tr><td>过去十年排第一的，以后也会第一</td><td>排名靠前会吸引资金，规模变大又削弱当初的优势</td></tr>
+<tr><td>银行的 KiwiSaver 有存款保障</td><td>没有，KiwiSaver 是投资产品</td></tr>
+<tr><td>按终值排序，最高的就是最好的</td><td>排在前面的往往只是股票占比最高的那一档</td></tr>
+</tbody></table></div>
+<p>查基金的配比、费用和历年收益：Sorted 网站的 Smart Investor 工具，或各基金每季度的披露文件。</p>
+<p>想看各档基金每月定投十年的实际结果：<a href="../kiwisaver-dca/">KiwiSaver 定投回测</a>。</p>
+</section>
+
+<hr>
+<section>
+<h2>数据说明</h2>
+<ul>
+<li>同类平均收益来自晨星 2026 年 9 月数据；三只基金的规模、费率、排名和历年收益来自基金披露登记处，截至 2026 年 9 月，扣费后、税前。</li>
+<li>资产配比为行业典型水平；个股占比取自基金季度披露，会随股价变动。</li>
+<li>这是公开信息的整理和讲解，不构成投资建议。选择前请以基金的披露文件为准，必要时咨询持牌财务顾问。</li>
+</ul>
+</section>
+
+<section>
+<h2>联系作者</h2>
+<p>吴斯　微信 ID：<span style="font-family:var(--mono)">wsblackmoon</span>（添加时请注明来意）</p>
+</section>
+</main>
+
+<script src="chart.umd.js"></script>
+<script>
+(function(){
+if(!window.Chart)return;
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+var YR=['2017','2018','2019','2020','2021','2022','2023','2024','2025','2026*'];
+var S=[16.4,-1.7,22.3,11.8,12.3,-14.7,16.7,18.3,12.1,8.6];
+var Q=[14.8,-3.0,17.3,5.1,17.4,-7.9,16.1,21.7,11.5,7.0];
+var M=[15.6,1.4,21.1,10.0,18.7,-7.9,13.7,14.2,11.9,2.5];
+function cum(a){var v=10000,o=[10000];a.forEach(function(r){v=v*(1+r/100);o.push(Math.round(v))});return o}
+var cS=cum(S),cQ=cum(Q),cM=cum(M);
+function wan(v){return (v/10000).toFixed(2)+' 万'}
+document.getElementById('eS').textContent=wan(cS[cS.length-1]);
+document.getElementById('eQ').textContent=wan(cQ[cQ.length-1]);
+document.getElementById('eM').textContent=wan(cM[cM.length-1]);
+var charts=[];
+function reg(c){charts.push(c);return c}
+var base={responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}}};
+function col(sets){sets.forEach(function(d){var k=css(d._t);d.borderColor=k;d.backgroundColor=k});return sets}
+reg(new Chart(document.getElementById('cMix'),{type:'bar',
+  data:{labels:['防御型','保守型','平衡型','成长型','进取型'],datasets:col([
+    {label:'国际股票',data:[5,13,35,53,65],_t:'--a1'},
+    {label:'澳新股票',data:[2,6,14,20,25],_t:'--a2'},
+    {label:'房地产和另类',data:[1,3,6,7,8],_t:'--a3'},
+    {label:'债券',data:[50,55,38,17,0],_t:'--a4'},
+    {label:'现金',data:[42,23,7,3,2],_t:'--a5'}])},
+  options:Object.assign({},base,{indexAxis:'y',
+    plugins:{colors:{enabled:false},legend:{display:false},tooltip:{callbacks:{label:function(x){return x.dataset.label+'：约 '+x.parsed.x+'%'}}}},
+    scales:{x:{stacked:true,max:100,ticks:{callback:function(v){return v+'%'},font:{size:12}}},y:{stacked:true,grid:{display:false},ticks:{font:{size:13}}}}})}));
+function line(label,data,t,dash){return{label:label,data:data,_t:t,borderWidth:2.5,borderDash:dash||[],pointRadius:0,pointHoverRadius:4,tension:.2}}
+reg(new Chart(document.getElementById('cCum'),{type:'line',
+  data:{labels:['2016'].concat(YR),datasets:col([line('Simplicity 成长',cS,'--simp'),line('QuayStreet 成长',cQ,'--quay',[7,4]),line('Milford 主动成长',cM,'--milf',[2,3])])},
+  options:Object.assign({},base,{interaction:{mode:'index',intersect:false},
+    plugins:{colors:{enabled:false},legend:{display:false},tooltip:{callbacks:{label:function(x){return x.dataset.label+'：'+x.parsed.y.toLocaleString('en-US')+' 纽币'}}}},
+    scales:{x:{grid:{display:false},ticks:{maxRotation:0,font:{size:12}}},y:{ticks:{maxTicksLimit:6,font:{size:12},callback:function(v){return (v/10000).toFixed(1)+' 万'}}}}})}));
+function bar(label,data,t){return{label:label,data:data,_t:t,borderWidth:0,borderRadius:2,barPercentage:.9,categoryPercentage:.75}}
+reg(new Chart(document.getElementById('cYr'),{type:'bar',
+  data:{labels:YR,datasets:col([bar('Simplicity 成长',S,'--simp'),bar('QuayStreet 成长',Q,'--quay'),bar('Milford 主动成长',M,'--milf')])},
+  options:Object.assign({},base,{interaction:{mode:'index',intersect:false},
+    plugins:{colors:{enabled:false},legend:{display:false},tooltip:{callbacks:{label:function(x){return x.dataset.label+'：'+x.parsed.y.toFixed(1)+'%'}}}},
+    scales:{x:{grid:{display:false},ticks:{maxRotation:0,font:{size:12}}},y:{ticks:{maxTicksLimit:7,font:{size:12},callback:function(v){return v+'%'}}}}})}));
+function paint(){
+  var ln=css('--line'),muted=css('--muted'),ink=css('--ink'),bg=css('--bg');
+  charts.forEach(function(c){
+    c.data.datasets.forEach(function(d){var k=css(d._t);d.borderColor=k;d.backgroundColor=k});
+    var sc=c.options.scales;
+    sc.x.ticks.color=muted;sc.y.ticks.color=muted;
+    if(c.config.type==='bar'&&c.options.indexAxis==='y'){sc.x.grid.color=ln}else{sc.y.grid.color=ln}
+    var tt=c.options.plugins.tooltip;tt.backgroundColor=ink;tt.titleColor=bg;tt.bodyColor=bg;
+    c.update('none');
+  });
+}
+paint();
+try{
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}catch(e){}
+})();
+</script>
+</body>
+</html>

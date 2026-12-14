@@ -9,13 +9,14 @@
 ## 结构
 
 ```
-index.html              # 主页：导航(个人主页/新西兰存款利率/新西兰豪宅/研究报告/AI战略咨询) + 「正在做的事」三张卡 + 主要经历 + 研究报告(新西兰理财 / 个人投资 / 企业服务 / 私享会,按这个顺序)
+index.html              # 主页：导航(个人主页/新西兰存款利率/新西兰豪宅/KiwiSaver 定投/研究报告/AI战略咨询) + 「正在做的事」三张卡 + 主要经历 + 研究报告(新西兰理财 / 个人投资 / 企业服务 / 私享会,按这个顺序)
 <slug>/                 # 每个作品/文章一个文件夹
   ├─ slides.html        # 幻灯片版(可选)
   ├─ web.html           # 网页阅读版
   └─ images/            # 该文的配图
 nz-rates/               # 「新西兰存款利率」页面(主页导航第 2 个入口);pdf.html / example.html 是可下载成 PDF 的清单和举例(举例里的人物头像在 people/)
   └─ data/              # rates.json(当前利率)+ history.jsonl(每日快照),由采集脚本生成,勿手改;savings.json(活期储蓄)人工维护
+kiwisaver-dca/          # 「KiwiSaver 定投」页面(主页导航入口):各类别基金定投回测的 A4 版面,可下载 PDF;index.html 是生成的静态页(InfoCollectAgent 的 script_datacollect/kf_dca_publish.py,季报更新后重跑),勿手改;用 nz-rates/sheet.js 做预览缩放和下载
 private/                # 私享会:构建生成的加密页面(勿手改)
 tools/vault-build.mjs   # 私享会加密构建脚本(每份资料独立口令)
 tools/nz-rates-scrape.py # 新西兰存款利率采集脚本
@@ -24,7 +25,7 @@ assets/                 # 微信二维码等公共图
   └─ deck/              # 幻灯片演示工具(deck.css + deck.js),所有 slides.html 共用
 ```
 
-现有作品:`ai-paradigm/`、`private-domain/`、`investment-system/`(投资交易系统·上:工具与信息)、`investment-system-2/`(下:分析与执行)、`kexue-shangwang/`(科学上网清单)、`fx-aud-nzd-usd/`(澳元、纽币、美元二十年,新西兰理财首篇;自带浅色纸面样式,图表用同目录的 `chart.umd.js`,不引外部字体和 CDN)。私享会内容在 `private/`(加密,见下)。
+现有作品:`ai-paradigm/`、`private-domain/`、`investment-system/`(投资交易系统·上:工具与信息)、`investment-system-2/`(下:分析与执行)、`kexue-shangwang/`(科学上网清单)、`fx-aud-nzd-usd/`(澳元、纽币、美元二十年,新西兰理财首篇;自带浅色纸面样式,图表用同目录的 `chart.umd.js`,不引外部字体和 CDN)、`kiwisaver-guide/`(KiwiSaver 怎么选,新西兰理财第二篇;同样自带浅色纸面样式 + 本地 `chart.umd.js`,文末链到 `kiwisaver-dca/`)。私享会内容在 `private/`(加密,见下)。
 
 ## 加一篇「个人投资」文章
 
