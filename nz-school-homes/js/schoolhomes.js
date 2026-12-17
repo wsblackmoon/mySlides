@@ -34,7 +34,7 @@ async function loadSchoolhomes() {
   if (d.weights) SH_DIMS.forEach(x => { if (d.weights[x[0]] != null) x[2] = d.weights[x[0]]; });   // 维度权重可在「评分参数」里改
   SH.sel = SH.sel.filter(id => SH.schools.some(s => s.id === id));
   if (SH_PUB && !SH.pubInit) { SH.pubInit = 1; SH.view = 'list'; SH.st = 'all'; }      // 公开页房源不多:先看清单(全部状态),排行榜留作第二个视图
-  const st = document.getElementById('stat'); if (st) st.textContent = '新西兰豪宅 · ' + SH.items.length + ' 套';
+  const st = document.getElementById('stat'); if (st) st.textContent = '新西兰房产 · ' + SH.items.length + ' 套';
   shRender();
   if (SH_PUB) { const m = /[#&]h=([\w-]+)/.exec(location.hash); if (m && SH.items.some(x => x.id === m[1])) shDetail(m[1]); }
 }
