@@ -53,20 +53,22 @@ function inlineImages(html) {
 import { createHash } from 'node:crypto';
 const ASSET_V = createHash('sha1').update(fs.readFileSync(path.join(repo, 'assets/vault/vault.css'))).update(fs.readFileSync(path.join(repo, 'assets/vault/vault.js'))).digest('hex').slice(0, 8);
 const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-const head = `<!DOCTYPE html>
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 口令页显示的名称:默认「私享会」;放在别的栏目下的资料在 manifest 里用 gate 改(只是个栏目名,会明文出现在仓库里)
+const head = (gate = '私享会') => `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>私享会 · 吴斯 Aaron Wu</title>
+<title>${esc(gate)} · 吴斯 Aaron Wu</title>
 <link rel="stylesheet" href="../assets/vault/vault.css?v=${ASSET_V}">
 </head>
 <body>
 <div id="vault-gate" class="vg" hidden>
   <form class="vg-card">
     <div class="vg-ic">${LOCK}</div>
-    <h1>私享会</h1>
+    <h1>${esc(gate)}</h1>
     <p class="vg-sub">这份资料需要口令才能查看</p>
     <input type="password" autocomplete="current-password" placeholder="口令" aria-label="口令">
     <button type="submit">进入</button>
@@ -145,7 +147,7 @@ for (const it of manifest.items) {
   if (it.offline) { console.log('  - 已下线,跳过:', it.slug); continue; }
   if (!it.pass) { console.error(`  ✗ ${it.slug} 缺少 pass(每份资料需要独立口令)`); process.exit(1); }
   const html = inlineImages(fs.readFileSync(path.join(src, it.file), 'utf8'));
-  fs.writeFileSync(path.join(out, `${it.slug}.html`), head + tail(box({ kind: 'page', slug: it.slug, ...await seal(it.pass, html) })));
+  fs.writeFileSync(path.join(out, `${it.slug}.html`), head(it.gate) + tail(box({ kind: 'page', slug: it.slug, ...await seal(it.pass, html) })));
   const meta = { slug: it.slug, card: it.card || it.slug, version: it.version || 'web', title: it.title, desc: it.desc, bullets: it.bullets, date: it.date, href: `${it.slug}.html` };
   entries.push(await seal(it.pass, JSON.stringify(meta)));
   console.log('  ✓', `private/${it.slug}.html`);
